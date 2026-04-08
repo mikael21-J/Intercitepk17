@@ -1,0 +1,85 @@
+<div class="flex flex-col gap-4">
+  <div class="flex items-center justify-between gap-3">
+    <span class="inline-flex items-center gap-2 rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-[0.25em]
+      {% if match.status == 'live' %}
+        bg-primary text-background-dark
+      {% elif match.status == 'paused' %}
+        bg-amber-500/20 text-amber-300
+      {% elif match.status == 'finished' %}
+        bg-slate-700 text-slate-100
+      {% else %}
+        bg-slate-800 text-slate-300
+      {% endif %}">
+      {% if match.status == 'live' %}
+        <span class="size-2 rounded-full bg-background-dark"></span>
+      {% endif %}
+      {{ match.get_status_display }}
+    </span>
+    <span class="text-[11px] font-semibold text-slate-500">
+      {{ match.events.count }} evenement{{ match.events.count|pluralize }}
+    </span>
+  </div>
+
+  <div class="flex justify-between items-center px-2">
+    <div class="flex flex-col items-center gap-2 w-24">
+      <div class="size-14 rounded-full bg-slate-800 flex items-center justify-center border border-primary/20 overflow-hidden shadow-inner">
+        {% if match.team_a.logo %}
+          <img class="w-10 h-10 object-contain" src="{{ match.team_a.logo.url }}" alt="{{ match.team_a.name }}">
+        {% else %}
+          <span class="text-sm font-bold">{{ match.team_a.name|truncatechars:8 }}</span>
+        {% endif %}
+      </div>
+      <span class="text-xs font-bold text-center truncate w-full">{{ match.team_a.name }}</span>
+    </div>
+
+    <div class="flex flex-col items-center">
+      {% if match.status == 'upcoming' %}
+      <span class="text-3xl font-black text-slate-400">- -</span>
+      <span class="text-[10px] text-slate-400 uppercase font-bold tracking-widest mt-1">Coup d'envoi</span>
+      {% elif match.score_a is not None and match.score_b is not None %}
+      <span class="text-3xl font-black text-primary">{{ match.score_a }} - {{ match.score_b }}</span>
+      {% if match.status == 'live' or match.status == 'paused' %}
+      <span class="text-[10px] text-primary uppercase font-bold tracking-widest mt-1">Score actuel</span>
+      {% else %}
+      <span class="text-[10px] text-slate-400 uppercase font-bold tracking-widest mt-1">Score final</span>
+      {% endif %}
+      {% else %}
+      <span class="text-3xl font-black text-slate-400">- -</span>
+      <span class="text-[10px] text-slate-400 uppercase font-bold tracking-widest mt-1">{{ match.get_status_display }}</span>
+      {% endif %}
+    </div>
+
+    <div class="flex flex-col items-center gap-2 w-24">
+      <div class="size-14 rounded-full bg-slate-800 flex items-center justify-center border border-primary/20 overflow-hidden shadow-inner">
+        {% if match.team_b.logo %}
+          <img class="w-10 h-10 object-contain" src="{{ match.team_b.logo.url }}" alt="{{ match.team_b.name }}">
+        {% else %}
+          <span class="text-sm font-bold">{{ match.team_b.name|truncatechars:8 }}</span>
+        {% endif %}
+      </div>
+      <span class="text-xs font-bold text-center truncate w-full">{{ match.team_b.name }}</span>
+    </div>
+  </div>
+
+  <div class="border-t border-slate-800 pt-3 flex flex-col gap-2 text-xs text-slate-400">
+    <div class="flex items-center gap-2">
+      <span class="material-symbols-outlined text-sm">calendar_month</span>
+      <span>{{ match.date|date:'l d F Y - H:i' }}</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="material-symbols-outlined text-sm">stadium</span>
+      <span>{% if match.stadium %}{{ match.stadium.name }}{% else %}Stade non defini{% endif %}</span>
+    </div>
+    {% if match.phase_label %}
+    <div class="flex items-center gap-2">
+      <span class="material-symbols-outlined text-sm">military_tech</span>
+      <span>{{ match.phase_label }}</span>
+    </div>
+    {% elif match.team_a.group and match.team_a.group == match.team_b.group %}
+    <div class="flex items-center gap-2">
+      <span class="material-symbols-outlined text-sm">filter_alt</span>
+      <span>Poule {{ match.team_a.group }}</span>
+    </div>
+    {% endif %}
+  </div>
+</div>

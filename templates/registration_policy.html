@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="relative overflow-hidden border-b border-primary/10 bg-[radial-gradient(circle_at_top,_rgba(19,236,19,0.14),_transparent_38%),linear-gradient(135deg,rgba(16,34,16,1),rgba(8,14,8,1))]">
+  <div class="max-w-6xl mx-auto px-4 py-16 lg:py-20">
+    <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+      <div class="max-w-4xl">
+        <span class="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-xs font-black uppercase tracking-[0.3em] text-primary">
+          Inscription des équipes
+        </span>
+        <h1 class="mt-5 text-4xl md:text-5xl font-black leading-tight text-white">
+          Politique d'inscription du tournoi {{ competition_name }}
+        </h1>
+        <p class="mt-4 text-base md:text-lg leading-relaxed text-slate-300">
+          Avant de commencer la procédure d'inscription, prenez connaissance des conditions de participation, des informations à fournir et des frais liés à la compétition.
+        </p>
+      </div>
+      <a href="{% url 'download_registration_policy_pdf' %}" class="inline-flex items-center justify-center gap-3 rounded-2xl bg-primary px-6 py-4 text-sm font-black uppercase text-background-dark shadow-lg transition-transform hover:scale-[1.01]">
+        <span class="material-symbols-outlined">download</span>
+        Télécharger la procédure (PDF)
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="max-w-6xl mx-auto px-4 py-12">
+  <div class="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-8">
+    <div class="space-y-6">
+      <div class="rounded-3xl border border-primary/15 bg-background-dark/60 p-8">
+        <h2 class="text-2xl font-black text-white mb-4">Conditions générales</h2>
+        <div class="space-y-4 text-slate-300 leading-relaxed">
+          <p>Chaque équipe engagée doit respecter l'esprit du tournoi, les décisions d'organisation et les règles de fair-play appliquées pendant toute la compétition.</p>
+          <p>Une équipe doit présenter un groupe stable, discipliné et disponible pour honorer l'ensemble de ses rencontres aux dates programmées.</p>
+        </div>
+      </div>
+
+      <div class="rounded-3xl border border-primary/15 bg-background-dark/60 p-8">
+        <h2 class="text-2xl font-black text-white mb-4">Effectif autorisé</h2>
+        <ul class="space-y-3 text-slate-300">
+          <li>Une équipe peut enregistrer jusqu'à 15 joueurs.</li>
+          <li>La liste des joueurs doit être communiquée avant validation finale de l'inscription.</li>
+          <li>Le responsable de l'équipe doit rester joignable pendant toute la compétition.</li>
+          <li>Les joueurs d'une même équipe doivent disposer de maillots uniformes.</li>
+          <li>Godasse ou training obligatoire pour tout athlète présent sur le terrain.</li>
+        </ul>
+      </div>
+
+      <div class="rounded-3xl border border-primary/15 bg-background-dark/60 p-8">
+        <h2 class="text-2xl font-black text-white mb-4">Informations à fournir</h2>
+        <ul class="space-y-3 text-slate-300">
+          <li>Nom de l'équipe et quartier ou ville de représentation.</li>
+          <li>Nom du coach ou du responsable principal.</li>
+          <li>Contact téléphonique ou WhatsApp actif.</li>
+          <li>Logo de l'équipe si disponible.</li>
+          <li>Liste des joueurs avec leurs noms complets et numéros.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="space-y-6">
+      <div class="rounded-3xl border border-primary/20 bg-primary/8 p-8">
+        <h2 class="text-2xl font-black text-white mb-4">Frais à prévoir</h2>
+        <div class="space-y-4">
+          <div class="rounded-2xl border border-primary/10 bg-background-dark/70 p-5">
+            <p class="text-xs uppercase tracking-[0.25em] text-slate-500 mb-2">Frais d'inscription</p>
+            <p class="text-3xl font-black text-primary">A confirmer</p>
+            <p class="text-sm text-slate-400 mt-2">Le montant exact est communiqué par l'organisation au moment de la prise de contact.</p>
+          </div>
+          <div class="rounded-2xl border border-primary/10 bg-background-dark/70 p-5">
+            <p class="text-xs uppercase tracking-[0.25em] text-slate-500 mb-2">Frais d'arbitrage</p>
+            <p class="text-3xl font-black text-primary">À confirmer</p>
+            <p class="text-sm text-slate-400 mt-2">Les modalités de paiement sont partagées avec le responsable de l'équipe avant le début du tournoi.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-3xl border border-primary/15 bg-background-dark/60 p-8">
+        <h2 class="text-2xl font-black text-white mb-4">Accord de participation</h2>
+        <p class="text-slate-300 leading-relaxed">
+          Si vous êtes d'accord avec la politique du tournoi, cliquez ici pour commencer la procédure d'inscription de votre équipe.
+        </p>
+        <div class="mt-6 space-y-3">
+          {% for whatsapp_number in whatsapp_numbers %}
+          <a href="https://wa.me/237{{ whatsapp_number }}?text={{ whatsapp_message|urlencode }}" target="_blank" rel="noopener noreferrer" class="inline-flex w-full items-center justify-between rounded-2xl bg-[#25D366] px-6 py-4 text-base font-black text-white transition-transform hover:scale-[1.01]">
+            <span>Procédure via WhatsApp</span>
+            <span>{{ whatsapp_number }}</span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="rounded-3xl border border-primary/15 bg-background-dark/60 p-8">
+        <h2 class="text-2xl font-black text-white mb-4">Contacts d'inscription</h2>
+        <p class="text-slate-400 text-sm leading-relaxed">
+          Vous pouvez lancer la procédure d'inscription avec l'un de ces deux numéros WhatsApp :
+        </p>
+        <div class="mt-4 grid gap-3 sm:grid-cols-2">
+          {% for whatsapp_number in whatsapp_numbers %}
+          <div class="rounded-2xl border border-primary/10 bg-background-dark/80 p-4 text-sm text-slate-200">
+            +237 {{ whatsapp_number }}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="rounded-3xl border border-primary/15 bg-background-dark/60 p-8">
+        <h2 class="text-2xl font-black text-white mb-4">Message envoyé</h2>
+        <p class="text-slate-400 text-sm leading-relaxed">
+          Les boutons ci-dessus ouvrent WhatsApp avec le message suivant :
+        </p>
+        <div class="mt-4 rounded-2xl border border-primary/10 bg-background-dark/80 p-4 text-sm text-slate-200">
+          {{ whatsapp_message }}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

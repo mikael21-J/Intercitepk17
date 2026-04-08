@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="max-w-7xl mx-auto px-4 py-12">
+  <!-- Header -->
+  <div class="mb-12">
+    <h1 class="text-4xl font-black text-white mb-2">Statistiques Globales</h1>
+    <p class="text-slate-400">Vue d'ensemble des performances du tournoi Intercité de PK17</p>
+  </div>
+
+  <!-- Top Stats -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+    <!-- Best Scorer -->
+    <div class="bg-background-dark/60 border border-primary/20 rounded-2xl p-8 text-center">
+      <div class="mb-4">
+        <span class="material-symbols-outlined text-primary text-6xl"></span>
+      </div>
+      <h3 class="text-sm text-slate-400 uppercase font-bold mb-2">Meilleur Buteur</h3>
+      {% if best_scorer %}
+        <p class="text-2xl font-black text-white mb-1">{{ best_scorer.full_name }}</p>
+        <div class="flex items-baseline justify-center gap-2">
+          <span class="text-4xl font-black text-primary">{{ best_scorer.goals }}</span>
+          <span class="text-slate-400">buts</span>
+        </div>
+      {% else %}
+        <p class="text-slate-400">À déterminer</p>
+      {% endif %}
+    </div>
+
+    <!-- Best Passer -->
+    <div class="bg-background-dark/60 border border-primary/20 rounded-2xl p-8 text-center">
+      <div class="mb-4">
+        <span class="material-symbols-outlined text-primary text-6xl"></span>
+      </div>
+      <h3 class="text-sm text-slate-400 uppercase font-bold mb-2">Meilleur Passeur</h3>
+      {% if best_passer %}
+        <p class="text-2xl font-black text-white mb-1">{{ best_passer.full_name }}</p>
+        <div class="flex items-baseline justify-center gap-2">
+          <span class="text-4xl font-black text-primary">{{ best_passer.assists }}</span>
+          <span class="text-slate-400">passes</span>
+        </div>
+      {% else %}
+        <p class="text-slate-400">À déterminer</p>
+      {% endif %}
+    </div>
+
+    <!-- Best Keeper -->
+    <div class="bg-background-dark/60 border border-primary/20 rounded-2xl p-8 text-center">
+      <div class="mb-4">
+        <span class="material-symbols-outlined text-primary text-6xl"></span>
+      </div>
+      <h3 class="text-sm text-slate-400 uppercase font-bold mb-2">Meilleur Gardien</h3>
+      {% if best_keeper %}
+        <p class="text-2xl font-black text-white mb-1">{{ best_keeper.full_name }}</p>
+        <p class="text-slate-400 text-sm">Gardien de l'équipe</p>
+      {% else %}
+        <p class="text-slate-400">À déterminer</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Global Stats -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="bg-primary/10 border border-primary/20 rounded-xl p-6">
+      <h3 class="font-black text-white mb-4 flex items-center gap-2">
+        <span class="material-symbols-outlined text-primary"></span>
+        Buts du Tournoi
+      </h3>
+      <div class="flex items-baseline gap-3">
+        <span class="text-5xl font-black text-primary">{{ total_goals }}</span>
+        <span class="text-slate-400">buts marqués</span>
+      </div>
+    </div>
+
+    <div class="bg-primary/10 border border-primary/20 rounded-xl p-6">
+      <h3 class="font-black text-white mb-4 flex items-center gap-2">
+        <span class="material-symbols-outlined text-primary"></span>
+        Cartons du Tournoi
+      </h3>
+      <div class="flex items-baseline gap-3">
+        <span class="text-5xl font-black text-primary">{{ total_cards }}</span>
+        <span class="text-slate-400">cartons totaux</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Additional Stats Section -->
+  <div class="mt-12 bg-background-dark/40 border border-slate-800 rounded-xl p-8">
+    <h3 class="text-2xl font-black text-white mb-6">Informations Supplémentaires</h3>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="bg-background-dark/50 p-4 rounded-lg border border-slate-700">
+        <p class="text-xs text-slate-400 uppercase font-bold mb-2">Moyenne par match</p>
+        <p class="text-lg font-black text-primary">{{ avg_goals_per_match|default:"-" }}</p>
+      </div>
+      <div class="bg-background-dark/50 p-4 rounded-lg border border-slate-700">
+        <p class="text-xs text-slate-400 uppercase font-bold mb-2">Équipes</p>
+        <p class="text-lg font-black text-primary">20</p>
+      </div>
+      <div class="bg-background-dark/50 p-4 rounded-lg border border-slate-700">
+        <p class="text-xs text-slate-400 uppercase font-bold mb-2">Matchs</p>
+        <p class="text-lg font-black text-primary">-</p>
+      </div>
+      <div class="bg-background-dark/50 p-4 rounded-lg border border-slate-700">
+        <p class="text-xs text-slate-400 uppercase font-bold mb-2">Stade</p>
+        <p class="text-lg font-black text-primary">FMSP</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

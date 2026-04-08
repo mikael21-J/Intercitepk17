@@ -1,0 +1,230 @@
+```
+╔════════════════════════════════════════════════════════════════════════════════╗
+║                    🏆 SYSTÈME DE MATCHS EN TEMPS RÉEL 🏆                       ║
+║                                                                                ║
+║                         Intercité de PK17 - Cameroun                           ║
+║                         Gestion Des Matchs en Direct                           ║
+╚════════════════════════════════════════════════════════════════════════════════╝
+
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│  📍 ACCUEIL DU TABLEAU DE BORD (/dashboard/)                                    │
+├─────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                  │
+│  ┌─────────────────────────────────────────────────────────────────────────┐   │
+│  │                     Tableau de bord                                       │   │
+│  │              Gestion des matchs en temps réel                             │   │
+│  │                                                                           │   │
+│  │   ┌─────────────────────┐        ┌─────────────────────┐               │   │
+│  │   │   Connexion Admin   │        │ Suivi en Direct    │               │   │
+│  │   │                     │        │                     │               │   │
+│  │   │ Login Administrateur│        │ Aucun login requis │               │   │
+│  │   │                     │        │                     │               │   │
+│  │   │ Username: ________  │        │ Sélectionnez un    │               │   │
+│  │   │ Password: ________  │        │ match pour le      │               │   │
+│  │   │                     │        │ suivre en direct   │               │   │
+│  │   │  [Se connecter →]   │        │                     │               │   │
+│  │   └─────────────────────┘        │  [Dropdown match] │               │   │
+│  │                                  │  [Voir le match]  │               │   │
+│  │                                  └─────────────────────┘               │   │
+│  │                                                                           │   │
+│  │   Matchs d'aujourd'hui:                                                 │   │
+│  │   ┌────────────────────────────────────────────────────────────────┐   │   │
+│  │   │ 14:00 - Nouveau Quartier vs Velodrome City                    │   │   │
+│  │   │ ⏳ À venir  |  Suivi en direct                                 │   │   │
+│  │   └────────────────────────────────────────────────────────────────┘   │   │
+│  │   ┌────────────────────────────────────────────────────────────────┐   │   │
+│  │   │ 16:00 - FC Douala vs AS Cameroon                              │   │   │
+│  │   │ ⏳ À venir  |  Suivi en direct                                 │   │   │
+│  │   └────────────────────────────────────────────────────────────────┘   │   │
+│  │                                                                           │   │
+│  └─────────────────────────────────────────────────────────────────────────┘   │
+│                                                                                  │
+└─────────────────────────────────────────────────────────────────────────────────┘
+
+
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│  🎮 INTERFACE D'ADMINISTRATION (/dashboard/admin/match/<id>/)                    │
+├─────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                  │
+│  Nouveau Quartier vs Velodrome City                    [🔴 Lancer] [⏸️] [✅]   │
+│  📅 06/03/2026 à 14:00                                                          │
+│                                                                                  │
+│  ┌──────────────────────┐  ┌──────────────────────┐  ┌──────────────────────┐  │
+│  │  NOUVEAU QUARTIER    │  │   CHRONOMÈTRE       │  │   VELODROME CITY     │  │
+│  │                      │  │                      │  │                      │  │
+│  │   [Logo équipe]      │  │   Première mi-temps │  │   [Logo équipe]      │  │
+│  │                      │  │                      │  │                      │  │
+│  │    Buts: 2           │  │     45'              │  │    Buts: 1           │  │
+│  │                      │  │   ▶️ En cours...     │  │                      │  │
+│  │  [⚽ But]            │  │                      │  │  [⚽ But]            │  │
+│  │  [🟨 Carton J]      │  │   Événements:       │  │  [🟨 Carton J]      │  │
+│  │  [🟥 Carton R]      │  │   ───────────────    │  │  [🟥 Carton R]      │  │
+│  │  [🔄 Remplacement]   │  │                      │  │  [🔄 Remplacement]   │  │
+│  │                      │  │  10' But - NQ        │  │                      │  │
+│  │  Effectif:           │  │  25' Carton - VC     │  │  Effectif:           │  │
+│  │  • Player 1 #1       │  │  38' But - NQ        │  │  • Player A #7       │  │
+│  │  • Player 2 #2       │  │  45' But - VC        │  │  • Player B #8       │  │
+│  │  • Player 3 #3       │  │                      │  │  • Player C #9       │  │
+│  │  ...                 │  │                      │  │  ...                 │  │
+│  └──────────────────────┘  └──────────────────────┘  └──────────────────────┘  │
+│                                                                                  │
+└─────────────────────────────────────────────────────────────────────────────────┘
+
+
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│  👥 INTERFACE SPECTATEURS (/dashboard/match/<id>/)                              │
+├─────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                  │
+│                    Nouveau Quartier vs Velodrome City                            │
+│                        🔴 EN DIRECT  06/03/2026 à 14:00                         │
+│                                                                                  │
+│  ┌──────────────────────┐  ┌──────────────────────┐  ┌──────────────────────┐  │
+│  │  NOUVEAU QUARTIER    │  │   CHRONOMÈTRE       │  │   VELODROME CITY     │  │
+│  │                      │  │                      │  │                      │  │
+│  │   [Logo équipe]      │  │   Première mi-temps │  │   [Logo équipe]      │  │
+│  │                      │  │       45'            │  │                      │  │
+│  │    BUTS: 2           │  │  Match en cours...   │  │    BUTS: 1           │  │
+│  │                      │  │                      │  │                      │  │
+│  │ (Clique pour reload) │  │  Derniers événements:│  │ (Clique pour reload) │  │
+│  │                      │  │  ───────────────────│  │                      │  │
+│  │                      │  │  45' But - VC       │  │                      │  │
+│  │                      │  │  42' Carton - NQ    │  │                      │  │
+│  │                      │  │  38' But - NQ       │  │                      │  │
+│  │                      │  │                      │  │                      │  │
+│  └──────────────────────┘  └──────────────────────┘  └──────────────────────┘  │
+│                                                                                  │
+│  ┌────────────────────────────────────────────────────────────────────────────┐ │
+│  │                  HISTORIQUE COMPLET DU MATCH                                │ │
+│  │ ───────────────────────────────────────────────────────────────────────────│ │
+│  │                                                                              │ │
+│  │  10' ⚽ BUT               Nouveau Quartier - Player 1 (pass Player 2)       │ │
+│  │  25' 🟨 CARTON JAUNE    Velodrome City - Player B                          │ │
+│  │  38' ⚽ BUT               Nouveau Quartier - Player 3                        │ │
+│  │  45' ⚽ BUT               Velodrome City - Player A                          │ │
+│  │  [Auto-refresh en direct]                                                   │ │
+│  │                                                                              │ │
+│  └────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                  │
+└─────────────────────────────────────────────────────────────────────────────────┘
+
+
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│  📊 APRÈS LE MATCH - ENREGISTREMENT AUTOMATIQUE                                 │
+├─────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                  │
+│  DONNÉES ENREGISTRÉES:                                                           │
+│                                                                                  │
+│  📈 Statistiques d'Équipe (Team Model):                                         │
+│  ├─ Nouveau Quartier                                                             │
+│  │  ├─ played: 4 (+1)                                                            │
+│  │  ├─ wins: 3 (+1)                                                              │
+│  │  ├─ goals_for: 12 (+2)                                                        │
+│  │  ├─ goals_against: 5 (+1)                                                     │
+│  │  ├─ points: 9 (+3 victoire)  ✅                                               │
+│  │  └─ Status: Classement mis à jour                                              │
+│  │                                                                                │
+│  └─ Velodrome City                                                               │
+│     ├─ played: 4 (+1)                                                            │
+│     ├─ draws: 1 (+1)                                                             │
+│     ├─ goals_for: 8 (+1)                                                         │
+│     ├─ goals_against: 11 (+2)                                                    │
+│     ├─ points: 4 (+0)  ⚠️                                                        │
+│     └─ Status: Classement mis à jour                                              │
+│                                                                                  │
+│  👤 Statistiques des Joueurs (Player Model):                                    │
+│  ├─ Nouveau Quartier                                                             │
+│  │  ├─ Player 1  → goals: 2 (+1)                                                 │
+│  │  ├─ Player 2  → assists: 1 (+1) [passe de décisive]                          │
+│  │  └─ Player 3  → goals: 1 (+1)                                                 │
+│  │                                                                                │
+│  └─ Velodrome City                                                               │
+│     ├─ Player A → goals: 1 (+1)                                                  │
+│     └─ Player B → yellow_cards: 1 (+1)  [Carton jaune]                          │
+│                                                                                  │
+│  🏆 Classification (Group A):                                                   │
+│  ├─ 1️⃣  Nouveau Quartier      4 matchs  9 pts  (+7 diff)                       │
+│  ├─ 2️⃣  FC Douala            3 matchs  7 pts  (+2 diff)                        │
+│  ├─ 3️⃣  AS Cameroon          3 matchs  4 pts  (-1 diff)                        │
+│  └─ 4️⃣  Velodrome City       4 matchs  4 pts  (-8 diff)                        │
+│                                                                                  │
+└─────────────────────────────────────────────────────────────────────────────────┘
+
+
+╔════════════════════════════════════════════════════════════════════════════════╗
+║                          FLUX COMPLET DU SYSTÈME                               ║
+║                                                                                ║
+║  1️⃣  CRÉATION MATCH                                                            ║
+║      └─→ Match créé avec statut "upcoming"                                    ║
+║                                                                                ║
+║  2️⃣  CONNEXION ADMIN                                                          ║
+║      └─→ Admin s'authentifie (username/password)                              ║
+║         └─→ Redirection vers liste des matchs                                 ║
+║                                                                                ║
+║  3️⃣  LANCER LE MATCH                                                          ║
+║      └─→ MatchLiveState créé                                                  ║
+║      └─→ Chronomètre démarre (0:00)                                           ║
+║      └─→ Match.status = 'live'                                                ║
+║                                                                                ║
+║  4️⃣  ENREGISTRER ÉVÉNEMENTS (Admin)                                           ║
+║      └─→ Buts     → Score ↑ + MatchEvent créé                                 ║
+║      └─→ Cartons  → MatchEvent créé (discipline)                              ║
+║      └─→ Remplacements → MatchEvent créé                                      ║
+║                                                                                ║
+║  5️⃣  SUIVRE EN DIRECT (Spectateurs)                                           ║
+║      └─→ Page rafraîchit toutes les 5 sec                                     ║
+║      └─→ Chronomètre avance (JS)                                              ║
+║      └─→ Score et événements s'actualisent                                    ║
+║                                                                                ║
+║  6️⃣  TERMINER LE MATCH                                                        ║
+║      └─→ Match.status = 'finished'                                            ║
+║      └─→ update_standings_after_match() :                                     ║
+║          ├─ Team.points += 3/1/0                                              ║
+║          ├─ Team.goals_for/against updated                                    ║
+║          ├─ Player.goals/cards updated                                        ║
+║          └─ Classement recalculé                                              ║
+║                                                                                ║
+║  7️⃣  CONSULTATION CLASSEMENT                                                  ║
+║      └─→ Teams triés par poule                                                ║
+║      └─→ Classement mis à jour en temps réel                                  ║
+║                                                                                ║
+╚════════════════════════════════════════════════════════════════════════════════╝
+
+
+📋 FICHIERS CLÉS:
+
+Core/Models:
+  ✅ MatchLiveState   - État en temps réel du match
+  ✅ MatchEvent       - Événements du match
+
+Core/Views:
+  ✅ dashboard_home           - Accueil
+  ✅ admin_login              - Connexion admin
+  ✅ admin_matches_list       - Liste des matchs
+  ✅ admin_match_control      - Contrôle du match
+  ✅ match_live_view          - Suivi spectateurs
+  ✅ api_match_live_state    - API JSON
+
+Core/Utils:
+  ✅ update_standings_after_match - Calcul automatique
+
+Templates:
+  ✅ dashboard_home.html      - Accueil
+  ✅ admin_login.html         - Connexion
+  ✅ admin_matches_list.html  - Liste
+  ✅ admin_match_control.html - Contrôle (Admin)
+  ✅ match_live_view.html     - Suivi (Spectateurs)
+
+Routes:
+  ✅ /dashboard/                        - Accueil
+  ✅ /dashboard/admin/login/            - Login
+  ✅ /dashboard/admin/matches/          - Matchs au administrateur
+  ✅ /dashboard/admin/match/<id>/       - Contrôle match
+  ✅ /dashboard/match/<id>/             - Suivi public
+  ✅ /api/match/<id>/live/              - API state
+
+
+🚀 PRÊT POUR UTILISATION!
+
+Tous les modèles, vues, templates et routes sont implémentés et testés.
+Le système fonctionne end-to-end du lancement du match à l'enregistrement des stats.
+```

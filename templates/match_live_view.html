@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="mt-16 max-w-7xl mx-auto px-4 py-12">
+  <div class="mb-8">
+    <div class="flex items-center justify-between flex-wrap gap-4 mb-4">
+      <div class="flex gap-2 items-center">
+        <a href="{% url 'matches_overview' %}" class="text-primary border border-primary px-3 py-2 rounded-lg font-semibold hover:bg-primary/10 transition-all">
+          Retour aux matchs
+        </a>
+        <a href="{% url 'match_list' %}" class="text-primary border border-primary px-3 py-2 rounded-lg font-semibold hover:bg-primary/10 transition-all">
+          Voir le calendrier
+        </a>
+      </div>
+      {% if match.status == 'live' %}
+      <span class="bg-primary text-background-dark text-xs font-black px-4 py-2 rounded-full animate-pulse">EN DIRECT</span>
+      {% elif match.status == 'finished' %}
+      <span class="bg-slate-700 text-slate-100 text-xs font-black px-4 py-2 rounded-full">TERMINE</span>
+      {% else %}
+      <span class="bg-amber-500/20 text-amber-300 text-xs font-black px-4 py-2 rounded-full">EN PAUSE</span>
+      {% endif %}
+    </div>
+
+    <div class="bg-slate-900/30 rounded-2xl border border-slate-800 p-6">
+      <div class="flex items-center justify-between flex-wrap gap-4">
+        <div>
+          <h1 class="text-3xl font-black text-white">{{ match.team_a.name }} vs {{ match.team_b.name }}</h1>
+          <p class="text-slate-400 text-sm mt-2">
+            {{ match.date|date:"d F Y a H:i" }}
+            {% if match.stadium %} • {{ match.stadium.name }}{% endif %}
+          </p>
+        </div>
+        <div class="text-center">
+          <p class="text-sm text-slate-400 mb-1">Etat du match</p>
+          <p class="text-lg font-black text-primary">{{ match.get_status_display }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="bg-slate-900/30 rounded-2xl border border-slate-800 p-6">
+      <h2 class="text-2xl font-black text-white mb-6">{{ match.team_a.name }}</h2>
+      <div class="bg-slate-800/50 rounded-lg p-4 mb-6 text-center">
+        <p class="text-slate-400 text-sm mb-1">Buts marques</p>
+        <p class="text-5xl font-black text-primary score-a">{{ live_state.current_score_a }}</p>
+      </div>
+      <div class="mt-6 pt-6 border-t border-slate-700">
+        <p class="text-sm font-bold text-slate-400 mb-3">Effectif</p>
+        <div class="space-y-2 max-h-96 overflow-y-auto">
+          {% for player in team_a_players %}
+          <div class="text-sm text-slate-300 p-3 bg-slate-800/50 rounded-lg border border-primary/10">
+            <span class="font-bold">{{ player.full_name }}</span>
+            <span class="text-slate-500">#{{ player.number }}</span>
+          </div>
+          {% empty %}
+          <p class="text-slate-500 text-sm">Aucun joueur enregistre.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-slate-900/30 rounded-2xl border border-slate-800 p-6">
+      <div id="chronometer" class="bg-slate-800/50 rounded-xl p-8 text-center mb-6">
+        <p class="text-slate-400 text-sm mb-2">Chronometre du match</p>
+        <p id="elapsed" class="text-5xl font-black text-primary">{{ elapsed_time_minutes }}'</p>
+        <p class="text-xs text-slate-500 mt-3">Le temps suit la minute du dernier evenement enregistre.</p>
+      </div>
+
+      <div class="grid grid-cols-3 gap-4 mb-6">
+        <div class="bg-slate-800/40 rounded-xl p-4 text-center border border-primary/10">
+          <p class="text-xs text-slate-400 uppercase mb-2">Score</p>
+          <p id="score" class="text-2xl font-black">{{ live_state.current_score_a }} - {{ live_state.current_score_b }}</p>
+        </div>
+        <div class="bg-slate-800/40 rounded-xl p-4 text-center border border-primary/10">
+          <p class="text-xs text-slate-400 uppercase mb-2">Evenements</p>
+          <p id="events-count" class="text-2xl font-black">{{ events|length }}</p>
+        </div>
+        <div class="bg-slate-800/40 rounded-xl p-4 text-center border border-primary/10">
+          <p class="text-xs text-slate-400 uppercase mb-2">Statut</p>
+          <p id="match-status" class="text-sm font-black text-primary">{{ match.get_status_display }}</p>
+        </div>
+      </div>
+
+      <div class="pt-6 border-t border-slate-700">
+        <p class="text-lg font-bold text-white mb-4">Evenements du match</p>
+        <div id="events-container" class="space-y-2 max-h-96 overflow-y-auto">
+          {% for event in events %}
+          <div class="text-sm p-3 bg-slate-800/50 rounded-lg border-l-4 {% if event.type == 'goal' %}border-primary{% elif event.type == 'yellow_card' %}border-yellow-500{% elif event.type == 'red_card' %}border-red-500{% else %}border-blue-400{% endif %}">
+            <p class="font-bold text-white">{{ event.get_type_display }}</p>
+            <p class="text-slate-300">
+              {% if event.description %}
+                {{ event.description }}
+              {% elif event.player %}
+                {{ event.player.full_name }}
+              {% else %}
+                Evenement du match
+              {% endif %}
+            </p>
+            <p class="text-slate-500">{{ event.minute }}'</p>
+          </div>
+          {% empty %}
+          <p class="text-slate-400 text-center py-4">Aucun evenement enregistre</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-slate-900/30 rounded-2xl border border-slate-800 p-6">
+      <h2 class="text-2xl font-black text-white mb-6">{{ match.team_b.name }}</h2>
+      <div class="bg-slate-800/50 rounded-lg p-4 mb-6 text-center">
+        <p class="text-slate-400 text-sm mb-1">Buts marques</p>
+        <p class="text-5xl font-black text-primary score-b">{{ live_state.current_score_b }}</p>
+      </div>
+      <div class="mt-6 pt-6 border-t border-slate-700">
+        <p class="text-sm font-bold text-slate-400 mb-3">Effectif</p>
+        <div class="space-y-2 max-h-96 overflow-y-auto">
+          {% for player in team_b_players %}
+          <div class="text-sm text-slate-300 p-3 bg-slate-800/50 rounded-lg border border-primary/10">
+            <span class="font-bold">{{ player.full_name }}</span>
+            <span class="text-slate-500">#{{ player.number }}</span>
+          </div>
+          {% empty %}
+          <p class="text-slate-500 text-sm">Aucun joueur enregistre.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const matchId = {{ match.pk }};
+  const endpoint = `/api/public/match/${matchId}/live/`;
+
+  function renderEvents(events) {
+    const container = document.getElementById('events-container');
+    if (!container) return;
+
+    if (!events || events.length === 0) {
+      container.innerHTML = '<p class="text-slate-400 text-center py-4">Aucun evenement enregistre</p>';
+      return;
+    }
+
+    container.innerHTML = events.map((event) => {
+      const borderClass = event.type === 'goal'
+        ?'border-primary'
+        : event.type === 'yellow_card'
+          ?'border-yellow-500'
+          : event.type === 'red_card'
+            ?'border-red-500'
+            : 'border-blue-400';
+
+      const description = event.player
+        ?event.player.name
+        : (event.type_display || 'Evenement du match');
+
+      return `
+        <div class="text-sm p-3 bg-slate-800/50 rounded-lg border-l-4 ${borderClass}">
+          <p class="font-bold text-white">${event.type_display}</p>
+          <p class="text-slate-300">${description}</p>
+          <p class="text-slate-500">${event.minute}'</p>
+        </div>
+      `;
+    }).join('');
+  }
+
+  async function refreshMatch() {
+    try {
+      const response = await fetch(endpoint);
+      if (!response.ok) return;
+      const data = await response.json();
+
+      const elapsedEl = document.getElementById('elapsed');
+      const scoreEl = document.getElementById('score');
+      const scoreAEl = document.querySelector('.score-a');
+      const scoreBEl = document.querySelector('.score-b');
+      const countEl = document.getElementById('events-count');
+      const statusEl = document.getElementById('match-status');
+
+      if (elapsedEl) {
+        elapsedEl.textContent = `${Math.floor((data.elapsed_time || 0) / 60)}'`;
+      }
+      if (scoreEl) {
+        scoreEl.textContent = `${data.team_a.score} - ${data.team_b.score}`;
+      }
+      if (scoreAEl) {
+        scoreAEl.textContent = data.team_a.score;
+      }
+      if (scoreBEl) {
+        scoreBEl.textContent = data.team_b.score;
+      }
+      if (countEl) {
+        countEl.textContent = (data.events || []).length;
+      }
+      if (statusEl) {
+        statusEl.textContent = data.status;
+      }
+
+      renderEvents((data.events || []).slice().reverse());
+    } catch (error) {
+      console.warn('Impossible de rafraichir le match', error);
+    }
+  }
+
+  refreshMatch();
+  setInterval(refreshMatch, 5000);
+</script>
+{% endblock %}

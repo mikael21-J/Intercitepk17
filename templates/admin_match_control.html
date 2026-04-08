@@ -1,0 +1,772 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="mt-16 max-w-7xl mx-auto px-4 py-12">
+  <!-- Header -->
+  <div class="mb-8">
+    <div class="flex items-center justify-between mb-4 gap-4">
+      <div class="flex gap-2 items-center">
+        <a href="{% url 'admin_dashboard' %}" class="text-primary border border-primary px-3 py-1 rounded-lg font-semibold hover:bg-primary/10">
+          Retour au dashboard
+        </a>
+        <a href="{% url 'admin_dashboard' %}" class="text-primary border border-primary px-3 py-1 rounded-lg font-semibold hover:bg-primary/10">
+          Liste des matchs
+        </a>
+      </div>
+      <div class="flex gap-2">
+        <a href="{% url 'admin_match_edit_info' match.pk %}" class="px-4 py-2 bg-blue-600/10 hover:bg-blue-600/20 text-blue-400 font-semibold rounded-lg transition-all flex items-center gap-2" title="Modifier les informations du match">
+          <span class="text-lg">⚙️</span>
+          <span>Modifier les infos</span>
+        </a>
+        <button id="refresh-btn" onclick="forceRefreshData()" class="px-4 py-2 bg-primary/10 hover:bg-primary/20 text-primary font-semibold rounded-lg transition-all flex items-center gap-2" title="Forcer la mise à jour des données">
+          <span class="material-symbols-outlined text-lg" id="refresh-icon">refresh</span>
+          <span id="refresh-text">Actualiser</span>
+        </button>
+      </div>
+    </div>
+    
+    <div class="bg-slate-900/30 rounded-2xl border border-slate-800 p-6">
+      <div class="flex items-center justify-between flex-wrap gap-4">
+        <div>
+          <h1 class="text-3xl font-black text-white">{{ match.team_a.name }} vs {{ match.team_b.name }}</h1>
+          <p class="text-slate-400 text-sm mt-2">
+            📅 {{ match.date|date:"d F Y à H:i" }} 
+            {% if match.stadium %} • 📍 {{ match.stadium.name }}{% endif %}
+          </p>
+        </div>
+        
+        <!-- Statut -->
+        <div class="text-center">
+          <p class="text-sm text-slate-400 mb-1">État du match</p>
+          <form method="post" action="#" class="flex gap-2 ajax-form">
+            {% csrf_token %}
+            {% if match.status == 'finished' %}
+              <span class="px-4 py-2 bg-slate-700 text-slate-100 rounded-lg">Match terminé</span>
+            {% elif match.status == 'live' %}
+              <button type="submit" name="action" value="pause_match" class="px-4 py-2 bg-yellow-600 hover:bg-yellow-700 text-white font-bold rounded-lg transition-colors ajax-action" data-action="pause_match">
+                ⏸️ Pause
+              </button>
+              <button type="submit" name="action" value="resume_match" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg transition-colors ajax-action" data-action="resume_match">
+                ▶️ Reprendre
+              </button>
+              <button type="submit" name="action" value="end_match" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg transition-colors ajax-action" data-action="end_match">
+                ✅ Terminer
+              </button>
+            {% else %}
+              <button type="submit" name="action" value="start_match" class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-bold rounded-lg transition-colors ajax-action" data-action="start_match">
+                🔴 Lancer le direct
+              </button>
+            {% endif %}
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Colonne gauche: Équipe A -->
+    <div class="bg-slate-900/30 rounded-2xl border border-slate-800 p-6">
+      <h2 class="text-2xl font-black text-white mb-6">{{ match.team_a.name }}</h2>
+      
+      <!-- Score -->
+      <div class="bg-slate-800/50 rounded-lg p-4 mb-6 text-center">
+        <p class="text-slate-400 text-sm mb-1">Buts marqués</p>
+        <p class="text-5xl font-black text-primary score-a">{{ live_state.current_score_a }}</p>
+      </div>
+
+      <!-- Actions Team A -->
+      {% if match.status != 'finished' %}
+      <div class="space-y-3">
+        <button type="button" onclick="openEventForm('goal', 'A')" class="w-full px-4 py-2 bg-primary/10 hover:bg-primary/20 text-primary font-bold rounded-lg transition-colors">
+          ⚽ Ajouter un but
+        </button>
+        <button type="button" onclick="openEventForm('yellow_card', 'A')" class="w-full px-4 py-2 bg-yellow-600/10 hover:bg-yellow-600/20 text-yellow-400 font-bold rounded-lg transition-colors">
+          🟨 Carton jaune
+        </button>
+        <button type="button" onclick="openEventForm('red_card', 'A')" class="w-full px-4 py-2 bg-red-600/10 hover:bg-red-600/20 text-red-400 font-bold rounded-lg transition-colors">
+          🟥 Carton rouge
+        </button>
+        <button type="button" onclick="openEventForm('substitution', 'A')" class="w-full px-4 py-2 bg-blue-600/10 hover:bg-blue-600/20 text-blue-400 font-bold rounded-lg transition-colors">
+          🔄 Remplacement
+        </button>
+
+        <!-- Bouton Événement personnalisé -->
+        <button type="button" onclick="showEventModal()" class="w-full px-4 py-2 bg-purple-600/10 hover:bg-purple-600/20 text-purple-400 font-bold rounded-lg transition-colors">
+          📝 Ajouter un événement personnalisé
+        </button>
+      </div>
+      {% else %}
+      <div class="space-y-3">
+        <div class="px-4 py-3 bg-slate-700/30 rounded-lg border border-slate-600 text-center">
+          <p class="text-slate-400 text-sm font-semibold">Match terminé</p>
+          <p class="text-xs text-slate-500 mt-1">Les événements ne peuvent plus être ajoutés</p>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Joueurs -->
+      <div class="mt-6 pt-6 border-t border-slate-700">
+        <p class="text-sm font-bold text-slate-400 mb-3">📋 Effectif</p>
+        <div class="space-y-2 max-h-96 overflow-y-auto">
+          {% for player in team_a_players %}
+          <div class="text-sm text-slate-300 p-2 bg-slate-800/50 rounded">
+            <span class="font-bold">{{ player.full_name }}</span>
+            <span class="text-slate-500">#{{ player.number }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Colonne centrale: Chronomètre et événements -->
+    <div class="bg-slate-900/30 rounded-2xl border border-slate-800 p-6">
+      <!-- Sélecteur de temps manuel -->
+      <div id="chronometer" class="bg-slate-800/50 rounded-xl p-8 text-center mb-6">
+        <p class="text-slate-400 text-sm mb-4">
+          Temps écoulé - <span id="period-display">{{ live_state.get_current_period_display }}</span>
+        </p>
+        
+<!-- Sélecteur de minute -->
+<div class="mb-4">
+  <label for="manual-time-select" class="block text-slate-400 text-sm mb-2">Minute actuelle</label>
+  <select id="manual-time-select" 
+          class="bg-slate-700 border border-slate-600 rounded-lg px-4 py-2 text-white text-center text-2xl font-mono w-full">
+    {% for minute in minutes %}
+      <option value="{{ minute }}" {% if minute == current_elapsed_minute %}selected{% endif %}>{{ minute }}'</option>
+    {% endfor %}
+  </select>
+</div>
+
+<div id="status-indicator" class="mt-2">
+  {% if live_state.is_running %}
+    <p class="text-xs text-green-400">▶️ <span id="status-text">En cours...</span></p>
+  {% else %}
+    <p class="text-xs text-yellow-400">⏸️ <span id="status-text">En pause</span></p>
+  {% endif %}
+</div>
+      </div>
+
+      <!-- Événements du match -->
+      <div class="pt-6 border-t border-slate-700">
+        <p class="text-lg font-bold text-white mb-4">📝 Événements ({{ events|length }})</p>
+        <div id="events-container" class="space-y-2 max-h-96 overflow-y-auto">
+          {% if events %}
+            {% for event in events %}
+              {% if event.type == 'goal' %}
+                <div class="text-sm p-3 bg-slate-800/50 rounded border-l-4 border-blue-600">
+                  <p class="font-bold text-white">⚽ But</p>
+                  <p class="text-slate-300">{{ event.player.full_name }} {% if event.assistant %}(passeur: {{ event.assistant.full_name }}){% endif %}</p>
+                  <p class="text-slate-500">{{ event.minute }}'</p>
+                </div>
+              {% elif event.type == 'yellow_card' %}
+                <div class="text-sm p-3 bg-slate-800/50 rounded border-l-4 border-yellow-500">
+                  <p class="font-bold text-yellow-400">🟨 Carton jaune</p>
+                  <p class="text-slate-300">{{ event.player.full_name }}</p>
+                  <p class="text-slate-500">{{ event.minute }}'</p>
+                </div>
+              {% elif event.type == 'red_card' %}
+                <div class="text-sm p-3 bg-slate-800/50 rounded border-l-4 border-red-600">
+                  <p class="font-bold text-red-400">🟥 Carton rouge</p>
+                  <p class="text-slate-300">{{ event.player.full_name }}</p>
+                  <p class="text-slate-500">{{ event.minute }}'</p>
+                </div>
+              {% elif event.type == 'substitution' %}
+                <div class="text-sm p-3 bg-slate-800/50 rounded border-l-4 border-blue-400">
+                  <p class="font-bold text-blue-400">🔄 Remplacement</p>
+                  <p class="text-slate-300">{{ event.player.full_name }} ➡️ {% if event.assistant %}{{ event.assistant.full_name }}{% endif %}</p>
+                  <p class="text-slate-500">{{ event.minute }}'</p>
+                </div>
+              {% elif event.type == 'custom' %}
+                <div class="text-sm p-3 bg-slate-800/50 rounded border-l-4 border-purple-600">
+                  <p class="font-bold text-white">📝 {{ event.description }}</p>
+                  <p class="text-slate-500">{{ event.minute }}'</p>
+                </div>
+              {% endif %}
+            {% endfor %}
+            {% if not events|length %}
+              <p class="text-slate-400 text-center py-4">Aucun événement enregistré</p>
+            {% endif %}
+          {% else %}
+            <p class="text-slate-400 text-center py-4">Aucun événement enregistré</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Colonne droite: Équipe B -->
+    <div class="bg-slate-900/30 rounded-2xl border border-slate-800 p-6">
+      <h2 class="text-2xl font-black text-white mb-6">{{ match.team_b.name }}</h2>
+      
+      <!-- Score -->
+      <div class="bg-slate-800/50 rounded-lg p-4 mb-6 text-center">
+        <p class="text-slate-400 text-sm mb-1">Buts marqués</p>
+        <p class="text-5xl font-black text-primary score-b">{{ live_state.current_score_b }}</p>
+      </div>
+
+      <!-- Actions Team B -->
+      {% if match.status != 'finished' %}
+      <div class="space-y-3">
+        <button type="button" onclick="openEventForm('goal', 'B')" class="w-full px-4 py-2 bg-primary/10 hover:bg-primary/20 text-primary font-bold rounded-lg transition-colors">
+          ⚽ Ajouter un but
+        </button>
+        <button type="button" onclick="openEventForm('yellow_card', 'B')" class="w-full px-4 py-2 bg-yellow-600/10 hover:bg-yellow-600/20 text-yellow-400 font-bold rounded-lg transition-colors">
+          🟨 Carton jaune
+        </button>
+        <button type="button" onclick="openEventForm('red_card', 'B')" class="w-full px-4 py-2 bg-red-600/10 hover:bg-red-600/20 text-red-400 font-bold rounded-lg transition-colors">
+          🟥 Carton rouge
+        </button>
+        <button type="button" onclick="openEventForm('substitution', 'B')" class="w-full px-4 py-2 bg-blue-600/10 hover:bg-blue-600/20 text-blue-400 font-bold rounded-lg transition-colors">
+          🔄 Remplacement
+        </button>
+
+        <!-- Bouton Événement personnalisé -->
+        <button type="button" onclick="showEventModal()" class="w-full px-4 py-2 bg-purple-600/10 hover:bg-purple-600/20 text-purple-400 font-bold rounded-lg transition-colors">
+          📝 Ajouter un événement personnalisé
+        </button>
+      </div>
+      {% else %}
+      <div class="space-y-3">
+        <div class="px-4 py-3 bg-slate-700/30 rounded-lg border border-slate-600 text-center">
+          <p class="text-slate-400 text-sm font-semibold">Match terminé</p>
+          <p class="text-xs text-slate-500 mt-1">Les événements ne peuvent plus être ajoutés</p>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Joueurs -->
+      <div class="mt-6 pt-6 border-t border-slate-700">
+        <p class="text-sm font-bold text-slate-400 mb-3">📋 Effectif</p>
+        <div class="space-y-2 max-h-96 overflow-y-auto">
+          {% for player in team_b_players %}
+          <div class="text-sm text-slate-300 p-2 bg-slate-800/50 rounded">
+            <span class="font-bold">{{ player.full_name }}</span>
+            <span class="text-slate-500">#{{ player.number }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tableau de suivi en direct -->
+  <div class="mt-8 bg-slate-900/30 rounded-2xl border border-slate-800 p-6">
+    <h2 class="text-2xl font-bold text-white mb-6">📊 Statistiques du match</h2>
+    <div class="grid grid-cols-2 md:grid-cols-6 gap-4">
+      <div class="text-center">
+        <p class="text-slate-400 text-xs font-bold uppercase mb-2">Buts (A)</p>
+        <p class="text-3xl font-black text-primary">{{ live_state.current_score_a }}</p>
+      </div>
+      <div class="text-center">
+        <p class="text-slate-400 text-xs font-bold uppercase mb-2">Buts (B)</p>
+        <p class="text-3xl font-black text-primary">{{ live_state.current_score_b }}</p>
+      </div>
+      <div class="text-center">
+        <p class="text-slate-400 text-xs font-bold uppercase mb-2">Mi-temps</p>
+        <p class="text-3xl font-black">{{ live_state.current_period }}</p>
+      </div>
+      <div class="text-center">
+        <p class="text-slate-400 text-xs font-bold uppercase mb-2">Événements</p>
+        <p class="text-3xl font-black">{{ events|length }}</p>
+      </div>
+      <div class="text-center">
+        <p class="text-slate-400 text-xs font-bold uppercase mb-2">Statut</p>
+        <p class="text-sm font-bold text-green-400">{% if live_state.is_running %}EN DIRECT{% else %}PAUSE{% endif %}</p>
+      </div>
+      <div class="text-center">
+        <p class="text-slate-400 text-xs font-bold uppercase mb-2">Temps</p>
+        <p id="timer-display" class="text-2xl font-black text-primary">{{ current_elapsed_minute }}'</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Modal pour BUT -->
+<div id="modal-goal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 items-center justify-center">
+  <div class="bg-slate-800 rounded-2xl border border-slate-700 p-6 w-full max-w-md mx-4">
+    <div class="flex justify-between items-center mb-6">
+      <h3 class="text-xl font-bold text-white">⚽ Enregistrer un but</h3>
+      <button type="button" onclick="hideEventModals()" class="text-slate-400 hover:text-white text-2xl">&times;</button>
+    </div>
+
+    <form method="post" id="form-goal">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add_match_event">
+      <input type="hidden" name="event_type" value="goal">
+      <input type="hidden" name="team" id="goal_team" value="">
+
+      <div class="space-y-4">
+        <div>
+          <label for="goal_minute" class="block text-white font-bold mb-2">Minute</label>
+          <input type="number" name="event_minute" id="goal_minute" class="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white" min="0" max="120" required>
+        </div>
+
+        <div>
+          <label for="goal_scorer" class="block text-white font-bold mb-2">Buteur</label>
+          <select name="scorer" id="goal_scorer" class="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white" required>
+            <option value="">Choisir un joueur</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="goal_passer" class="block text-white font-bold mb-2">Passeur (optionnel)</label>
+          <select name="passer" id="goal_passer" class="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white">
+            <option value="">Aucun</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex gap-3 mt-6">
+        <button type="submit" class="flex-1 px-4 py-2 bg-primary hover:bg-primary/90 text-white font-bold rounded-lg transition-colors">➕ Enregistrer</button>
+        <button type="button" onclick="hideEventModals()" class="flex-1 px-4 py-2 bg-slate-600 hover:bg-slate-500 text-white font-bold rounded-lg transition-colors">❌ Annuler</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal pour CARTON (Jaune/Rouge) -->
+<div id="modal-card" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 items-center justify-center">
+  <div class="bg-slate-800 rounded-2xl border border-slate-700 p-6 w-full max-w-md mx-4">
+    <div class="flex justify-between items-center mb-6">
+      <h3 id="card-title" class="text-xl font-bold text-white">Carton</h3>
+      <button type="button" onclick="hideEventModals()" class="text-slate-400 hover:text-white text-2xl">&times;</button>
+    </div>
+
+    <form method="post" id="form-card">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add_match_event">
+      <input type="hidden" name="event_type" id="card_type" value="">
+      <input type="hidden" name="team" id="card_team" value="">
+
+      <div class="space-y-4">
+        <div>
+          <label for="card_minute" class="block text-white font-bold mb-2">Minute</label>
+          <input type="number" name="event_minute" id="card_minute" class="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white" min="0" max="120" required>
+        </div>
+
+        <div>
+          <label for="card_player" class="block text-white font-bold mb-2">Joueur sanctionné</label>
+          <select name="scorer" id="card_player" class="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white" required>
+            <option value="">Choisir un joueur</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex gap-3 mt-6">
+        <button type="submit" class="flex-1 px-4 py-2 bg-primary hover:bg-primary/90 text-white font-bold rounded-lg transition-colors">✔️ Enregistrer</button>
+        <button type="button" onclick="hideEventModals()" class="flex-1 px-4 py-2 bg-slate-600 hover:bg-slate-500 text-white font-bold rounded-lg transition-colors">❌ Annuler</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal pour REMPLACEMENT -->
+<div id="modal-substitution" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 items-center justify-center">
+  <div class="bg-slate-800 rounded-2xl border border-slate-700 p-6 w-full max-w-md mx-4">
+    <div class="flex justify-between items-center mb-6">
+      <h3 class="text-xl font-bold text-white">🔄 Remplacement</h3>
+      <button type="button" onclick="hideEventModals()" class="text-slate-400 hover:text-white text-2xl">&times;</button>
+    </div>
+
+    <form method="post" id="form-substitution">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add_match_event">
+      <input type="hidden" name="event_type" value="substitution">
+      <input type="hidden" name="team" id="sub_team" value="">
+
+      <div class="space-y-4">
+        <div>
+          <label for="sub_minute" class="block text-white font-bold mb-2">Minute</label>
+          <input type="number" name="event_minute" id="sub_minute" class="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white" min="0" max="120" required>
+        </div>
+
+        <div>
+          <label for="sub_out" class="block text-white font-bold mb-2">Joueur sortant</label>
+          <select name="scorer" id="sub_out" class="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white" required>
+            <option value="">Choisir un joueur</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="sub_in" class="block text-white font-bold mb-2">Joueur entrant</label>
+          <select name="passer" id="sub_in" class="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white" required>
+            <option value="">Choisir un joueur</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex gap-3 mt-6">
+        <button type="submit" class="flex-1 px-4 py-2 bg-primary hover:bg-primary/90 text-white font-bold rounded-lg transition-colors">🔄 Enregistrer</button>
+        <button type="button" onclick="hideEventModals()" class="flex-1 px-4 py-2 bg-slate-600 hover:bg-slate-500 text-white font-bold rounded-lg transition-colors">❌ Annuler</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal pour ajouter un événement personnalisé -->
+<div id="event-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+  <div class="bg-slate-800 rounded-2xl border border-slate-700 p-6 w-full max-w-md mx-4">
+    <div class="flex justify-between items-center mb-6">
+      <h3 class="text-xl font-bold text-white">📝 Ajouter un événement</h3>
+      <button onclick="hideEventModal()" class="text-slate-400 hover:text-white text-2xl">&times;</button>
+    </div>
+    
+    <form method="post" id="event-form">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add_custom_event">
+      
+      <div class="space-y-4">
+        <!-- Sélecteur de minute -->
+        <div>
+          <label for="event_minute" class="block text-white font-bold mb-2">Minute</label>
+          <select name="event_minute" id="event_minute" class="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white" required>
+            <option value="">Sélectionner une minute</option>
+            {% for minute in minutes %}
+              <option value="{{ minute }}">{{ minute }}'</option>
+            {% endfor %}
+          </select>
+        </div>
+        
+        <!-- Description de l'événement -->
+        <div>
+          <label for="event_description" class="block text-white font-bold mb-2">Description</label>
+          <textarea name="event_description" id="event_description" rows="3" class="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-400" placeholder="Décrivez l'événement..." required></textarea>
+        </div>
+      </div>
+      
+      <div class="flex gap-3 mt-6">
+        <button type="submit" class="flex-1 px-4 py-2 bg-primary hover:bg-primary/90 text-white font-bold rounded-lg transition-colors">
+          ➕ Ajouter l'événement
+        </button>
+        <button type="button" onclick="hideEventModal()" class="flex-1 px-4 py-2 bg-slate-600 hover:bg-slate-500 text-white font-bold rounded-lg transition-colors">
+          ❌ Annuler
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+  /* Auto refresh all 5 seconds */
+  @media (prefers-reduced-motion: no-preference) {
+    /* Refresh for live updates */
+  }
+
+  @keyframes pulse-timer {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+  }
+
+  .timer-running {
+    animation: pulse-timer 1s ease-in-out;
+  }
+</style>
+
+<script>
+  // Variables globales pour le suivi du match
+  const matchId = {{ match.pk }};
+  const isLive = {% if live_state.is_running %} true {% else %} false {% endif %};
+  
+  const timerDisplay = document.getElementById('timer-display');
+  const statusText = document.getElementById('status-text');
+  const chronometer = document.getElementById('chronometer');
+  const refreshBtn = document.getElementById('refresh-btn');
+  const refreshIcon = document.getElementById('refresh-icon');
+  const refreshText = document.getElementById('refresh-text');
+
+  // Éléments pour mise à jour en temps réel
+  const scoreAElement = document.querySelector('.score-a');
+  const scoreBElement = document.querySelector('.score-b');
+  const eventsContainer = document.getElementById('events-container');
+  let lastEventCount = {{ events|length }};
+  let isRefreshing = false;
+
+  // Fonction pour mettre à jour l'interface avec les nouvelles données
+  function updateMatchData(data) {
+    if (!data) return;
+
+    // Mettre à jour les scores
+    if (scoreAElement && data.team_a.score !== undefined) {
+      scoreAElement.textContent = data.team_a.score;
+    }
+    if (scoreBElement && data.team_b.score !== undefined) {
+      scoreBElement.textContent = data.team_b.score;
+    }
+
+    // Mettre à jour le chronomètre
+    if (timerDisplay && data.elapsed_time !== undefined) {
+      const minutes = Math.floor(data.elapsed_time / 60);
+      timerDisplay.textContent = minutes + "'";
+    }
+
+    // Mettre à jour les événements
+    if (eventsContainer && data.events) {
+      updateEvents(data.events);
+    }
+  }
+
+  // Fonction pour mettre à jour les événements
+  function updateEvents(events) {
+    if (!eventsContainer) return;
+
+    if (events.length === 0) {
+      eventsContainer.innerHTML = '<p class="text-slate-400 text-center py-4">Aucun événement</p>';
+      return;
+    }
+
+    let eventsHtml = '';
+    events.forEach(event => {
+      const borderColor = event.type === 'goal' ?'primary' : (event.type === 'yellow_card' ?'yellow' : 'red');
+      const icon = event.type === 'goal' ?'⚽' : (event.type === 'yellow_card' ?'🟨' : (event.type === 'red_card' ?'🟥' : '🔄'));
+      
+      eventsHtml += `
+        <div class="text-sm p-3 bg-slate-800/50 rounded border-l-4 border-${borderColor}-600">
+          <p class="font-bold text-white">${event.type_display}</p>
+          <p class="text-slate-400">${event.minute}' - ${event.team.name}</p>
+          ${event.player ?`<p class="text-slate-300">${event.player.name}</p>` : ''}
+        </div>
+      `;
+    });
+    
+    eventsContainer.innerHTML = eventsHtml;
+  }
+
+  // Fonction pour récupérer les données du match via AJAX
+  async function fetchMatchData() {
+    if (isRefreshing) return;
+
+    try {
+      isRefreshing = true;
+      const response = await fetch(`/api/match/${matchId}/live/`);
+      
+      if (response.ok) {
+        const data = await response.json();
+        updateMatchData(data);
+      }
+    } catch (error) {
+      console.error('Erreur lors de la récupération des données:', error);
+    } finally {
+      isRefreshing = false;
+    }
+  }
+
+  // Force refresh des données immédiatement
+  function forceRefreshData() {
+    if (isRefreshing) return;
+    isRefreshing = true;
+    refreshBtn.disabled = true;
+    refreshIcon.style.animation = 'spin 1s linear infinite';
+    refreshText.textContent = 'Actualisation...';
+    
+    fetchMatchData();
+    
+    // Réactiver le bouton après 2 secondes
+    setTimeout(() => {
+      refreshBtn.disabled = false;
+      refreshIcon.style.animation = '';
+      refreshText.textContent = 'Actualiser les données';
+    }, 2000);
+  }
+
+  // Chronomètre en temps réel (local)
+  function updateTimer() {
+    return;
+  }
+
+  // Update timer initially
+  updateTimer();
+
+  // Update every second
+  setInterval(updateTimer, 1000);
+
+  // Auto-refresh des données toutes les 5 secondes
+  if (isLive) {
+    setInterval(fetchMatchData, 5000);
+  }
+
+  // Fonctions pour le modal d'événement personnalisé
+  function showEventModal() {
+    const modal = document.getElementById('event-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+
+    // Pré-remplir la minute avec la valeur actuelle du sélecteur
+    const currentMinute = document.getElementById('manual-time-select').value;
+    document.getElementById('event_minute').value = currentMinute;
+
+    // Focus sur la description
+    setTimeout(() => {
+      document.getElementById('event_description').focus();
+    }, 100);
+  }
+
+  function hideEventModal() {
+    const modal = document.getElementById('event-modal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+
+    // Réinitialiser le formulaire
+    document.getElementById('event-form').reset();
+  }
+
+  // Fonctions pour les modals d'événement
+  const teamAPlayers = [{% for p in team_a_players %}{id:{{ p.pk }}, name:'{{ p.full_name|escapejs }}'}{% if not forloop.last %},{% endif %}{% endfor %}];
+  const teamBPlayers = [{% for p in team_b_players %}{id:{{ p.pk }}, name:'{{ p.full_name|escapejs }}'}{% if not forloop.last %},{% endif %}{% endfor %}];
+
+  function hideEventModals() {
+    document.getElementById('modal-goal').classList.add('hidden');
+    document.getElementById('modal-card').classList.add('hidden');
+    document.getElementById('modal-substitution').classList.add('hidden');
+  }
+
+  function showModal(modalId) {
+    hideEventModals();
+    document.getElementById(modalId).classList.remove('hidden');
+    document.getElementById(modalId).classList.add('flex');
+  }
+
+  function populatePlayers(selectId, team) {
+    const players = team === 'A' ?teamAPlayers : teamBPlayers;
+    const select = document.getElementById(selectId);
+    select.innerHTML = '<option value="">Choisir un joueur</option>';
+    players.forEach(player => {
+      const option = document.createElement('option');
+      option.value = player.id;
+      option.textContent = player.name;
+      select.appendChild(option);
+    });
+  }
+
+  function openEventForm(type, team) {
+    const currentMinute = document.getElementById('manual-time-select').value || '0';
+
+    if (type === 'goal') {
+      showModal('modal-goal');
+      document.getElementById('goal_team').value = team;
+      document.getElementById('goal_minute').value = currentMinute;
+      populatePlayers('goal_scorer', team);
+      populatePlayers('goal_passer', team);
+    } else if (type === 'yellow_card' || type === 'red_card') {
+      showModal('modal-card');
+      const titleText = type === 'yellow_card' ?'🟨 Carton jaune' : '🟥 Carton rouge';
+      document.getElementById('card-title').textContent = titleText;
+      document.getElementById('card_type').value = type;
+      document.getElementById('card_team').value = team;
+      document.getElementById('card_minute').value = currentMinute;
+      populatePlayers('card_player', team);
+    } else if (type === 'substitution') {
+      showModal('modal-substitution');
+      document.getElementById('sub_team').value = team;
+      document.getElementById('sub_minute').value = currentMinute;
+      populatePlayers('sub_out', team);
+      populatePlayers('sub_in', team);
+    }
+  }
+
+  // Soumettre les formulaires d'événement via AJAX
+  ['form-goal', 'form-card', 'form-substitution'].forEach(formId => {
+    const form = document.getElementById(formId);
+    if (form) {
+      form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(this);
+        console.log('Submitting form:', formId);
+        for (let [key, value] of formData.entries()) {
+          console.log(key + ':', value);
+        }
+        
+        fetch(window.location.href, {
+          method: 'POST',
+          body: formData,
+          headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+            'X-Requested-With': 'XMLHttpRequest'
+          }
+        })
+        .then(response => {
+          console.log('Response status:', response.status);
+          return response.json();
+        })
+        .then(data => {
+          console.log('Response data:', data);
+          hideEventModals();
+          if (data.success) {
+            alert(data.message || 'Événement enregistré');
+            // Optionnel: recharger la page après 1 seconde pour voir l'événement
+            setTimeout(() => {
+              window.location.reload();
+            }, 1000);
+          } else {
+            alert('Erreur: ' + (data.error || 'Une erreur est survenue'));
+          }
+        })
+        .catch(error => {
+          console.error('Erreur complète:', error);
+          alert('Une erreur est survenue lors de l\'ajout de l\'événement');
+          hideEventModals();
+        });
+      });
+    }
+  });
+
+  // Fermer les modals en cliquant en dehors
+  ['modal-goal', 'modal-card', 'modal-substitution'].forEach(modalId => {
+    const modal = document.getElementById(modalId);
+    if (modal) {
+      modal.addEventListener('click', function(e) {
+        if (e.target === this) {
+          hideEventModals();
+        }
+      });
+    }
+  });
+
+  // Soumettre le formulaire d'événement via AJAX
+  document.getElementById('event-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    console.log('Submitting custom event form');
+    for (let [key, value] of formData.entries()) {
+      console.log(key + ':', value);
+    }
+    
+    fetch(window.location.href, {
+      method: 'POST',
+      body: formData,
+      headers: {
+        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+        'X-Requested-With': 'XMLHttpRequest'
+      }
+    })
+    .then(response => {
+      console.log('Response status:', response.status);
+      return response.json();
+    })
+    .then(data => {
+      console.log('Response data:', data);
+      if (data.success) {
+        hideEventModals();
+        alert(data.message || 'Événement ajouté');
+        // Optionnel: recharger la page après 1 seconde pour voir l'événement
+        setTimeout(() => {
+          window.location.reload();
+        }, 1000);
+      } else {
+        alert('Erreur: ' + (data.error || 'Une erreur est survenue'));
+      }
+    })
+    .catch(error => {
+      console.error('Erreur:', error);
+      alert('Une erreur est survenue lors de l\'ajout de l\'événement');
+    });
+  });
+</script>
+
+<style>
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+</style>
+{% endblock %}

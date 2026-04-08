@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="mt-16 max-w-6xl mx-auto px-4 py-12">
+  <div class="flex justify-between items-center mb-10">
+    <div>
+      <h1 class="text-4xl font-black mb-2">{{ team.name }} - Joueurs</h1>
+      <p class="text-slate-400">Administrez l'effectif de l'équipe ({{ players_count }}/{{ max_players }} joueurs)</p>
+    </div>
+    {% if can_add_more %}
+    <a href="{% url 'add_player_to_team' team.pk %}" class="px-6 py-3 bg-primary hover:bg-primary/90 text-background-dark font-bold rounded-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/20">
+      + Ajouter un joueur
+    </a>
+    {% else %}
+    <div class="px-6 py-3 bg-slate-700 text-slate-400 font-bold rounded-lg cursor-not-allowed">
+      Limite atteinte (15/15)
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="bg-slate-900/30 rounded-2xl border border-slate-800 p-6 mb-8">
+    <div class="flex justify-between items-center mb-3">
+      <span class="text-slate-300 font-semibold">Effectif</span>
+      <span class="text-primary font-bold">{{ players_count }}/{{ max_players }}</span>
+    </div>
+    <div class="w-full bg-slate-800 rounded-full h-3 overflow-hidden">
+      <div class="bg-blue-500 h-3 rounded-full transition-all" style="width: {% widthratio players_count max_players 100 %}%;"></div>
+    </div>
+  </div>
+
+  {% if players %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {% for player in players %}
+      <div class="bg-slate-900/30 rounded-2xl border border-slate-800 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-primary hover:shadow-lg hover:shadow-primary/10 hover:bg-slate-900/50">
+        <a href="{% url 'player_detail' player.pk %}" class="block">
+        <div class="flex justify-between items-start mb-4">
+          <div class="flex items-center gap-4 flex-1">
+            {% if player.photo %}
+              <img src="{{ player.photo.url }}" alt="{{ player.full_name }}" class="w-16 h-16 rounded-full object-cover border-2 border-primary/30">
+            {% else %}
+              <div class="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-xl border-2 border-primary/30">
+                {{ player.full_name|slice:":1" }}
+              </div>
+            {% endif %}
+            <div>
+              <div class="text-lg font-bold text-white hover:text-primary transition-colors">{{ player.full_name }}</div>
+              <p class="text-sm text-primary font-bold">#{{ player.number }}</p>
+              <p class="text-xs text-slate-400">{{ player.get_position_display }}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2 mb-4 pb-4 border-b border-slate-700">
+          {% if player.date_of_birth %}
+          <div class="flex justify-between text-sm">
+            <span class="text-slate-400">Né le :</span>
+            <span class="text-white font-medium">{{ player.date_of_birth|date:"d/m/Y" }}</span>
+          </div>
+          {% endif %}
+          {% if player.height_cm %}
+          <div class="flex justify-between text-sm">
+            <span class="text-slate-400">Taille :</span>
+            <span class="text-white font-medium">{{ player.height_cm }} cm</span>
+          </div>
+          {% endif %}
+          {% if player.weight_kg %}
+          <div class="flex justify-between text-sm">
+            <span class="text-slate-400">Poids :</span>
+            <span class="text-white font-medium">{{ player.weight_kg }} kg</span>
+          </div>
+          {% endif %}
+        </div>
+        </a>
+
+        <div class="flex gap-2">
+          <a href="{% url 'delete_player' team.pk player.pk %}" class="flex-1 px-3 py-2 bg-red-600/10 hover:bg-red-600/20 text-red-400 font-bold rounded-lg transition-colors text-sm text-center">
+            Supprimer
+          </a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="bg-slate-900/30 rounded-2xl border border-slate-800 p-12 text-center">
+      <span class="material-symbols-outlined text-6xl text-slate-600 mb-4 block">person_add</span>
+      <h3 class="text-xl font-bold text-white mb-2">Aucun joueur enregistré</h3>
+      <p class="text-slate-400 mb-6">Commencez par ajouter vos joueurs à l'équipe</p>
+      {% if can_add_more %}
+      <a href="{% url 'add_player_to_team' team.pk %}" class="inline-block px-6 py-3 bg-primary hover:bg-primary/90 text-background-dark font-bold rounded-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/20">
+        Ajouter le premier joueur
+      </a>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <div class="mt-8 text-center">
+    <a href="{% url 'admin_team_management' %}" class="text-primary border border-primary px-3 py-2 rounded-lg font-semibold transition-all duration-300 hover:-translate-y-1 hover:bg-primary/10 hover:shadow-lg hover:shadow-primary/10">
+      Retour à la gestion des équipes
+    </a>
+  </div>
+</section>
+{% endblock %}

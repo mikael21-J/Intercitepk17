@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="max-w-6xl mx-auto px-4 py-12">
+  <div class="mb-8 flex items-center justify-between gap-4">
+    <div>
+      <h1 class="text-4xl font-black text-white mb-2">📰 Gestion des Publications</h1>
+      <p class="text-slate-400">Créez et gérez les annonces du tournoi</p>
+    </div>
+    <div class="flex gap-2">
+      <a href="{% url 'admin_publication_create' %}" class="px-6 py-2 bg-primary text-background-dark font-semibold rounded-lg hover:bg-primary/90 transition-all">
+        ➕ Nouvelle publication
+      </a>
+      <a href="{% url 'admin_dashboard' %}" class="px-4 py-2 border border-primary text-primary font-semibold rounded-lg hover:bg-primary/10 transition-all">
+        Back
+      </a>
+    </div>
+  </div>
+
+  {% if messages %}
+  <div class="mb-6 space-y-2">
+    {% for message in messages %}
+    <div class="bg-emerald-500/20 border border-emerald-500 rounded-lg p-4 text-emerald-200 text-sm">
+      {{ message }}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if publications %}
+  <div class="grid grid-cols-1 gap-4">
+    {% for pub in publications %}
+    <div class="bg-slate-900/30 border border-slate-700 rounded-xl p-6 hover:border-slate-600 transition-colors">
+      <div class="flex items-start justify-between gap-4">
+        <div class="flex-1">
+          <div class="flex items-center gap-3 mb-3">
+            <h3 class="text-xl font-bold text-white">{{ pub.title }}</h3>
+            {% if pub.is_published %}
+            <span class="inline-block px-2 py-1 bg-emerald-500/20 border border-emerald-500 rounded text-xs font-bold text-emerald-300">
+              ✅ Publiée
+            </span>
+            {% else %}
+            <span class="inline-block px-2 py-1 bg-slate-600/50 border border-slate-500 rounded text-xs font-bold text-slate-300">
+              🔒 Brouillon
+            </span>
+            {% endif %}
+          </div>
+
+          {% if pub.image %}
+          <div class="mb-3">
+            <img src="{{ pub.image.url }}" alt="{{ pub.title }}" class="h-32 w-auto rounded-lg border border-slate-700">
+          </div>
+          {% endif %}
+
+          <p class="text-slate-300 mb-3">{{ pub.description|truncatewords:50 }}</p>
+
+          <div class="flex items-center gap-4 text-sm text-slate-400">
+            <span>📅 {{ pub.created_at|date:"d/m/Y" }}</span>
+            <span>🕐 {{ pub.published_at|date:"H:i" }}</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <a href="{% url 'admin_publication_edit' pub.pk %}" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg transition-colors text-sm">
+            ✏️ Modifier
+          </a>
+          <a href="{% url 'admin_publication_delete' pub.pk %}" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg transition-colors text-sm">
+            🗑️ Supprimer
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="bg-slate-900/30 border border-slate-700 rounded-xl p-12 text-center">
+    <p class="text-slate-400 text-lg mb-6">📭 Aucune publication pour le moment.</p>
+    <a href="{% url 'admin_publication_create' %}" class="inline-block px-6 py-3 bg-primary hover:bg-primary/90 text-background-dark font-bold rounded-lg transition-colors">
+      ➕ Créer la première publication
+    </a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

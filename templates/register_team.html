@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="mt-16 max-w-2xl mx-auto px-4 py-12">
+  <div class="mb-10">
+    <h1 class="text-4xl font-black mb-2">Ajouter une équipe</h1>
+    <p class="text-slate-400">Création réservée à l'administration depuis le dashboard.</p>
+  </div>
+
+  {% if is_full %}
+    <div class="bg-red-900/30 border-l-4 border-red-500 rounded-r-lg p-6 mb-8">
+      <h2 class="text-xl font-bold text-red-300 mb-2">Tournoi complet</h2>
+      <p class="text-red-300 mb-4">
+        Le nombre maximum de {{ max_teams }} équipes a été atteint. Aucune nouvelle inscription n'est possible pour le moment.
+      </p>
+      <a href="{% url 'admin_team_management' %}" class="inline-block px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-red-500/20">
+        Retour à la gestion des équipes
+      </a>
+    </div>
+  {% else %}
+    <div class="bg-slate-900/30 rounded-2xl border border-slate-800 p-8">
+      <div class="mb-6 pb-6 border-b border-slate-700">
+        <p class="text-slate-300 font-semibold">
+          Places disponibles : <span class="text-green-400 text-lg">{{ teams_left }}/{{ max_teams }}</span>
+        </p>
+        <div class="w-full bg-slate-800 rounded-full h-2 mt-2">
+          <div class="bg-green-500 h-2 rounded-full transition-all" style="width: {% widthratio current_teams max_teams 100 %}%"></div>
+        </div>
+      </div>
+
+      <form method="post" enctype="multipart/form-data" class="space-y-6">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="bg-red-900/30 border border-red-800 rounded-lg p-4 mb-6">
+            {% for error in form.non_field_errors %}
+              <p class="text-red-400">{{ error }}</p>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        {% for field in form %}
+          <div class="space-y-2">
+            <label for="{{ field.id_for_label }}" class="block text-sm font-semibold text-white">
+              {{ field.label }}
+              {% if field.field.required %}<span class="text-red-500">*</span>{% endif %}
+            </label>
+
+            {{ field }}
+
+            {% if field.errors %}
+              <div class="text-red-400 text-sm">
+                {% for error in field.errors %}
+                  <p>{{ error }}</p>
+                {% endfor %}
+              </div>
+            {% endif %}
+
+            {% if field.help_text %}
+              <p class="text-slate-400 text-sm">{{ field.help_text|safe }}</p>
+            {% endif %}
+          </div>
+        {% endfor %}
+
+        <div class="pt-6 border-t border-slate-700">
+          <button type="submit" class="w-full px-6 py-3 bg-primary hover:bg-primary/90 text-background-dark font-bold rounded-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/20">
+            Enregistrer l'équipe
+          </button>
+        </div>
+      </form>
+
+      <div class="mt-8 bg-slate-800/50 rounded-lg p-6 border border-slate-700">
+        <div class="flex gap-3">
+          <div class="text-blue-400 text-xl">i</div>
+          <div>
+            <h3 class="font-bold text-white mb-2">Rappel</h3>
+            <ul class="text-slate-300 text-sm space-y-1">
+              <li>L'équipe est ajoutée depuis l'administration</li>
+              <li>La poule est choisie au moment de l'inscription</li>
+              <li>Le suivi des joueurs se fait après création</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-8 text-center">
+      <a href="{% url 'admin_team_management' %}" class="text-primary border border-primary px-3 py-2 rounded-lg font-semibold transition-all duration-300 hover:-translate-y-1 hover:bg-primary/10 hover:shadow-lg hover:shadow-primary/10">
+        Retour à la gestion des équipes
+      </a>
+    </div>
+  {% endif %}
+</section>
+
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="max-w-4xl mx-auto px-4 py-12">
+  <nav class="flex items-center gap-2 mb-8">
+    <a href="{% url 'actu' %}" class="text-primary text-sm font-medium hover:underline">Actualités</a>
+    <span class="text-slate-400">/</span>
+    <span class="text-slate-100 text-sm font-medium">{{ news.title|truncatechars:30 }}</span>
+  </nav>
+
+  <div class="mb-8">
+    <div class="flex items-center gap-3 mb-4">
+      <span class="inline-block px-3 py-1 bg-primary/20 text-primary text-xs font-bold rounded-full">{{ news.get_category_display }}</span>
+      <span class="text-slate-500 text-sm">{{ news.created_at|date:"d M Y" }}</span>
+    </div>
+    <h1 class="text-4xl font-black text-white mb-4">{{ news.title }}</h1>
+  </div>
+
+  <div class="bg-background-dark/40 border border-primary/10 rounded-xl p-8 mb-8">
+    <div class="prose prose-invert max-w-none text-slate-300 leading-relaxed">
+      {{ news.content|linebreaks }}
+    </div>
+  </div>
+
+  {% if news.match %}
+  <div class="bg-primary/10 border border-primary/20 rounded-xl p-6 mb-8">
+    <h3 class="font-bold text-white mb-3 flex items-center gap-2">
+      <span class="material-symbols-outlined text-primary">sports_soccer</span>
+      Match concerné
+    </h3>
+    <p class="text-slate-300 mb-4">{{ news.match.team_a.name }} vs {{ news.match.team_b.name }} • {{ news.match.date|date:"d M Y" }}</p>
+    <a href="{{ news.match_detail_url|default:'#' }}" class="inline-flex items-center gap-2 text-primary font-bold hover:underline">
+      Voir le match
+      <span class="material-symbols-outlined text-lg">arrow_outward</span>
+    </a>
+  </div>
+  {% endif %}
+
+  <a href="{% url 'actu' %}" class="inline-flex items-center gap-2 text-primary hover:underline font-medium">
+    <span class="material-symbols-outlined">arrow_back</span>
+    Retour aux actualités
+  </a>
+</section>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="fixed inset-0 bg-gradient-to-br from-slate-900 to-slate-800 flex items-center justify-center">
+  <div class="text-center max-w-md mx-4 p-8 bg-slate-800/50 rounded-3xl border border-emerald-500/30 backdrop-blur">
+    <!-- Animation check -->
+    <div class="mb-8 flex justify-center">
+      <div class="relative w-24 h-24">
+        <div class="absolute inset-0 rounded-full border-4 border-emerald-500 border-t-transparent animate-spin"></div>
+        <div class="absolute inset-2 rounded-full border-2 border-emerald-400 border-t-transparent" style="animation: spin 2s linear infinite; animation-direction: reverse;"></div>
+        <div class="absolute inset-0 flex items-center justify-center">
+          <svg class="w-12 h-12 text-emerald-500" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <h1 class="text-4xl font-black text-white mb-4">✅ Succès !</h1>
+    <p class="text-xl text-emerald-300 mb-6 font-semibold">
+      Le match a bien été programmé
+    </p>
+    
+    <div class="mb-8">
+      <div class="inline-block px-6 py-3 bg-emerald-500/20 rounded-lg border border-emerald-500/50">
+        <p class="text-sm text-emerald-200">
+          📅 Match {{ match.team_a.name }} vs {{ match.team_b.name }}<br>
+          🕐 {{ match.date|date:"d/m/Y H:i" }}<br>
+          <span id="countdown" class="text-lg font-bold text-emerald-400 mt-2 block">Redirection dans 3 secondes...</span>
+        </p>
+      </div>
+    </div>
+
+    <a href="{% url 'admin_dashboard' %}" class="inline-block px-6 py-3 border border-primary text-primary font-bold rounded-lg transition-colors hover:bg-primary/10">
+      Retourner au tableau de bord
+    </a>
+  </div>
+</div>
+
+<style>
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+</style>
+
+<script>
+  let countdown = 3;
+  const countdownElement = document.getElementById('countdown');
+
+  const interval = setInterval(() => {
+    countdown--;
+    if (countdown > 0) {
+      countdownElement.textContent = `Redirection dans ${countdown} seconde${countdown > 1 ?'s' : ''}...`;
+    } else {
+      clearInterval(interval);
+      countdownElement.textContent = 'Redirection en cours...';
+      setTimeout(() => {
+        window.location.href = '{% url "admin_dashboard" %}';
+      }, 500);
+    }
+  }, 1000);
+</script>
+{% endblock %}

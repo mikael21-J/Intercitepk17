@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<main class="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-8 px-4 lg:px-20 py-10">
+  <div class="flex flex-col lg:flex-row gap-8">
+    <div class="flex-1 space-y-10">
+      <!-- Featured Article -->
+      {% if news %}
+      <section class="relative group cursor-pointer overflow-hidden rounded-xl bg-slate-900 shadow-xl aspect-[21/9]">
+        <img alt="Match de football PK17" class="absolute inset-0 h-full w-full object-cover opacity-70 group-hover:scale-105 transition-transform duration-700" src="https://via.placeholder.com/1200x400" />
+        <div class="absolute inset-0 bg-gradient-to-t from-background-dark via-transparent to-transparent"></div>
+        <div class="absolute bottom-0 p-8 space-y-3">
+          <span class="bg-primary text-background-dark px-3 py-1 text-xs font-bold uppercase rounded-md">{{ news.0.get_category_display }}</span>
+          <h1 class="text-3xl lg:text-5xl font-extrabold text-white leading-tight">{{ news.0.title }}</h1>
+          <p class="text-slate-200 text-lg max-w-2xl line-clamp-2">{{ news.0.content|truncatechars:150 }}</p>
+        </div>
+      </section>
+      {% endif %}
+
+      <!-- Category Filters -->
+      <div class="border-b border-slate-200 dark:border-slate-800 overflow-x-auto">
+        <div class="flex gap-8 whitespace-nowrap pb-1">
+          <a class="border-b-2 border-primary pb-4 text-sm font-bold text-slate-900 dark:text-slate-100" href="{% url 'news_list' %}">Tous</a>
+          <a class="border-b-2 border-transparent pb-4 text-sm font-semibold text-slate-500 hover:text-primary transition-colors" href="?category=summary">Résumés de Matchs</a>
+          <a class="border-b-2 border-transparent pb-4 text-sm font-semibold text-slate-500 hover:text-primary transition-colors" href="?category=interview">Interviews</a>
+          <a class="border-b-2 border-transparent pb-4 text-sm font-semibold text-slate-500 hover:text-primary transition-colors" href="?category=press">Communiqués Officiels</a>
+          <a class="border-b-2 border-transparent pb-4 text-sm font-semibold text-slate-500 hover:text-primary transition-colors" href="?category=injury">Santé &amp; Blessures</a>
+        </div>
+      </div>
+
+      <!-- Articles Grid -->
+      <section class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        {% for item in news %}
+        <article class="flex flex-col gap-4 group">
+          <div class="relative overflow-hidden rounded-xl aspect-video">
+            <img alt="{{ item.title }}" class="h-full w-full object-cover group-hover:scale-105 transition-transform" src="https://via.placeholder.com/400x225" />
+            <div class="absolute top-3 left-3 bg-white/90 dark:bg-slate-900/90 px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider">{{ item.get_category_display }}</div>
+          </div>
+          <div class="space-y-2">
+            <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+              <span class="material-symbols-outlined text-sm">calendar_today</span>
+              <span>{{ item.created_at|date:"d F Y" }}</span>
+            </div>
+            <h3 class="text-xl font-bold group-hover:text-primary transition-colors">{{ item.title }}</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed">{{ item.content|truncatechars:120 }}</p>
+            <a href="{% url 'news_detail' item.pk %}" class="mt-2 flex items-center gap-1 text-sm font-bold text-primary hover:underline">
+              Lire la suite <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </a>
+          </div>
+        </article>
+        {% empty %}
+        <div class="col-span-full flex items-center justify-center p-12 bg-background-dark/40 rounded-xl border border-slate-800">
+          <div class="text-center">
+            <span class="material-symbols-outlined text-slate-600 text-5xl mb-4">newspaper</span>
+            <p class="text-slate-400">Aucune actualité disponible pour le moment.</p>
+          </div>
+        </div>
+        {% endfor %}
+      </section>
+
+      <!-- Video Interviews Section -->
+      <section class="bg-slate-100 dark:bg-slate-900/50 p-8 rounded-2xl space-y-6">
+        <div class="flex items-center justify-between">
+          <h2 class="text-2xl font-bold">Interviews Vidéo</h2>
+          <div class="flex gap-2">
+            <button class="h-8 w-8 rounded-full border border-slate-300 dark:border-slate-700 flex items-center justify-center hover:bg-primary transition-colors">
+              <span class="material-symbols-outlined text-sm">chevron_left</span>
+            </button>
+            <button class="h-8 w-8 rounded-full border border-slate-300 dark:border-slate-700 flex items-center justify-center hover:bg-primary transition-colors">
+              <span class="material-symbols-outlined text-sm">chevron_right</span>
+            </button>
+          </div>
+        </div>
+        <div class="flex gap-4 overflow-x-hidden">
+          <div class="flex-none w-64 space-y-3">
+            <div class="relative aspect-video bg-slate-200 dark:bg-slate-800 rounded-lg overflow-hidden flex items-center justify-center group cursor-pointer">
+              <img alt="Joueur interview" class="h-full w-full object-cover group-hover:opacity-75 transition-opacity" src="https://via.placeholder.com/256x144" />
+              <span class="material-symbols-outlined absolute text-4xl text-white drop-shadow-lg opacity-80 group-hover:scale-110 transition-transform">play_circle</span>
+            </div>
+            <p class="text-sm font-semibold">Samuel E. - Buteur du match</p>
+          </div>
+          <div class="flex-none w-64 space-y-3">
+            <div class="relative aspect-video bg-slate-200 dark:bg-slate-800 rounded-lg overflow-hidden flex items-center justify-center group cursor-pointer">
+              <img alt="Coach interview" class="h-full w-full object-cover group-hover:opacity-75 transition-opacity" src="https://via.placeholder.com/256x144" />
+              <span class="material-symbols-outlined absolute text-4xl text-white drop-shadow-lg opacity-80 group-hover:scale-110 transition-transform">play_circle</span>
+            </div>
+            <p class="text-sm font-semibold">Coach Mbida - Réaction à chaud</p>
+          </div>
+          <div class="flex-none w-64 hidden sm:block space-y-3">
+            <div class="relative aspect-video bg-slate-200 dark:bg-slate-800 rounded-lg overflow-hidden flex items-center justify-center group cursor-pointer">
+              <img alt="Fan interview" class="h-full w-full object-cover group-hover:opacity-75 transition-opacity" src="https://via.placeholder.com/256x144" />
+              <span class="material-symbols-outlined absolute text-4xl text-white drop-shadow-lg opacity-80 group-hover:scale-110 transition-transform">play_circle</span>
+            </div>
+            <p class="text-sm font-semibold">L'ambiance des tribunes</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="w-full lg:w-80 space-y-8">
+      <!-- Next Match -->
+      <div class="bg-background-dark/60 p-6 rounded-xl border border-primary/20">
+        <h3 class="flex items-center gap-2 font-bold mb-6 text-sm">
+          <span class="material-symbols-outlined text-primary text-xl">event</span>
+          PROCHAIN MATCH
+        </h3>
+        <div class="flex flex-col items-center gap-6">
+          <div class="flex items-center justify-between w-full">
+            <div class="text-center space-y-2">
+              <div class="h-12 w-12 bg-slate-800 rounded-full flex items-center justify-center mx-auto">
+                <span class="material-symbols-outlined text-2xl">shield</span>
+              </div>
+              <span class="text-[10px] font-bold">STARS PK17</span>
+            </div>
+            <div class="text-center font-black text-xl italic text-slate-300">VS</div>
+            <div class="text-center space-y-2">
+              <div class="h-12 w-12 bg-slate-800 rounded-full flex items-center justify-center mx-auto">
+                <span class="material-symbols-outlined text-2xl text-primary">shield</span>
+              </div>
+              <span class="text-[10px] font-bold">LIONS FMSP</span>
+            </div>
+          </div>
+          <div class="text-center space-y-1">
+            <p class="text-sm font-bold">Dimanche 22 Octobre</p>
+            <p class="text-xs text-slate-500">16:00 • Stade FMSP</p>
+          </div>
+          <a href="{% url 'match_list' %}" class="w-full border-2 border-primary text-primary py-2 rounded-lg text-xs font-bold hover:bg-primary hover:text-background-dark transition-all text-center">
+            Voir le calendrier
+          </a>
+        </div>
+      </div>
+
+      <!-- Social Media -->
+      <div class="bg-background-dark/60 p-6 rounded-xl border border-primary/20">
+        <h3 class="flex items-center gap-2 font-bold mb-4 text-sm">
+          <span class="material-symbols-outlined text-primary text-xl">share</span>
+          RÉSEAUX SOCIAUX
+        </h3>
+        <div class="space-y-4">
+          <div class="flex gap-3 items-start pb-4 border-b border-slate-700">
+            <div class="h-8 w-8 rounded-full bg-slate-800 flex items-center justify-center text-primary">
+              <span class="material-symbols-outlined text-sm">alternate_email</span>
+            </div>
+            <div>
+              <p class="text-xs font-bold">@IntercitePK17</p>
+              <p class="text-xs text-slate-400 mt-1">L'entraînement du matin s'achève avec une énergie incroyable ! ⚽️🔥 #PK17 #Football</p>
+              <span class="text-[10px] text-slate-500 mt-2 block">Il y a 2 heures</span>
+            </div>
+          </div>
+          <div class="flex gap-3 items-start">
+            <div class="h-8 w-8 rounded-full bg-slate-800 flex items-center justify-center text-primary">
+              <span class="material-symbols-outlined text-sm">alternate_email</span>
+            </div>
+            <div>
+              <p class="text-xs font-bold">@IntercitePK17</p>
+              <p class="text-xs text-slate-400 mt-1">Prêt pour le grand choc de dimanche ?Le stade attend ses héros ! 🏟️</p>
+              <span class="text-[10px] text-slate-500 mt-2 block">Il y a 5 heures</span>
+            </div>
+          </div>
+        </div>
+        <button class="w-full mt-4 text-xs font-bold text-slate-500 hover:text-primary transition-colors py-2 border border-dashed border-slate-700 rounded-lg">
+          Voir tout le fil
+        </button>
+      </div>
+    </aside>
+  </div>
+</main>
+{% endblock %}

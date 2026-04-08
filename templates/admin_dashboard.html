@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="max-w-7xl mx-auto px-4 py-12">
+  <div class="mb-8">
+    <div class="flex items-center justify-between gap-4">
+      <div>
+        <h1 class="text-4xl font-black text-white mb-2">Tableau de bord admin</h1>
+        <p class="text-slate-400">G&eacute;rez tous les matchs programm&eacute;s</p>
+      </div>
+      <div class="flex gap-2">
+        <a href="{% url 'admin_schedule_match' %}" class="px-4 py-2 bg-primary text-background-dark font-semibold rounded-lg hover:bg-primary/90 transition-all">
+          Gestion des matchs
+        </a>
+        <a href="{% url 'admin_publications_list' %}" class="px-4 py-2 bg-emerald-600 text-white font-semibold rounded-lg hover:bg-emerald-700 transition-all">
+          Gestion des publications
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+    <div class="bg-slate-900/30 border border-slate-800 rounded-xl p-6">
+      <p class="text-slate-400 text-sm mb-2">Total des &eacute;quipes</p>
+      <p class="text-3xl font-black text-primary">{{ total_teams }}</p>
+    </div>
+    <div class="bg-slate-900/30 border border-slate-800 rounded-xl p-6">
+      <p class="text-slate-400 text-sm mb-2">Total des joueurs</p>
+      <p class="text-3xl font-black text-primary">{{ total_players }}</p>
+    </div>
+    <div class="bg-slate-900/30 border border-slate-800 rounded-xl p-6">
+      <p class="text-slate-400 text-sm mb-2">Matchs programm&eacute;s</p>
+      <p class="text-3xl font-black text-primary">{{ total_matches }}</p>
+    </div>
+    <div class="bg-slate-900/30 border border-slate-800 rounded-xl p-6">
+      <p class="text-slate-400 text-sm mb-2">Matchs termin&eacute;s</p>
+      <p class="text-3xl font-black text-green-400">{{ finished_matches }}</p>
+    </div>
+  </div>
+
+  <div class="bg-slate-900/30 border border-slate-800 rounded-xl p-6 mb-8">
+    <div class="flex justify-between items-center mb-3">
+      <p class="text-white font-bold">Progression du tournoi</p>
+      <p class="text-primary font-bold">{{ tournament_progress }}%</p>
+    </div>
+    <div class="w-full bg-slate-800 rounded-full h-2">
+      <div class="bg-primary h-2 rounded-full transition-all" style="width: {{ tournament_progress }}%"></div>
+    </div>
+  </div>
+
+  <div>
+    <h2 class="text-2xl font-black text-white mb-6">Matchs programm&eacute;s par semaine</h2>
+
+    {% if weeks %}
+      {% for week in weeks %}
+      <div class="mb-10">
+        <div class="flex items-center gap-3 mb-4">
+          <h3 class="text-xl font-bold text-primary">Semaine {{ week.week_number }}</h3>
+          <p class="text-sm text-slate-400">{{ week.week_start|date:"d M" }} - {{ week.week_end|date:"d M Y" }}</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {% for match in week.matches %}
+          <a href="{% url 'admin_match_control' match.pk %}" class="group block bg-slate-900/40 border border-slate-700 hover:border-primary rounded-xl p-6 transition-all hover:shadow-lg hover:shadow-primary/20">
+            <div class="flex justify-between items-start mb-4">
+              <span class="text-xs font-bold px-3 py-1 bg-primary/10 text-primary rounded-full">
+                {% if match.status == 'live' %}
+                  En direct
+                {% elif match.status == 'finished' %}
+                  Termin&eacute;
+                {% elif match.status == 'paused' %}
+                  Pause
+                {% else %}
+                  &Agrave; venir
+                {% endif %}
+              </span>
+              <span class="text-xs text-slate-400">{{ match.date|date:"H:i" }}</span>
+            </div>
+
+            <div class="mb-4">
+              <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2 flex-1">
+                  {% if match.team_a.logo %}
+                    <img src="{{ match.team_a.logo.url }}" alt="{{ match.team_a.name }}" class="w-8 h-8 rounded-full object-cover">
+                  {% else %}
+                    <div class="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-xs font-bold">{{ match.team_a.name|first }}</div>
+                  {% endif %}
+                  <span class="text-sm font-bold text-white group-hover:text-primary transition-colors truncate">{{ match.team_a.name }}</span>
+                </div>
+                {% if match.score_a is not None %}
+                  <span class="text-xl font-black text-primary ml-2">{{ match.score_a }}</span>
+                {% endif %}
+              </div>
+
+              <div class="text-center py-2">
+                {% if match.score_a is not None and match.score_b is not None %}
+                  <span class="text-2xl font-black text-primary">{{ match.score_a }} - {{ match.score_b }}</span>
+                {% else %}
+                  <span class="text-xs text-slate-500 font-bold">VS</span>
+                {% endif %}
+              </div>
+
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2 flex-1">
+                  {% if match.team_b.logo %}
+                    <img src="{{ match.team_b.logo.url }}" alt="{{ match.team_b.name }}" class="w-8 h-8 rounded-full object-cover">
+                  {% else %}
+                    <div class="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-xs font-bold">{{ match.team_b.name|first }}</div>
+                  {% endif %}
+                  <span class="text-sm font-bold text-white group-hover:text-primary transition-colors truncate">{{ match.team_b.name }}</span>
+                </div>
+                {% if match.score_b is not None %}
+                  <span class="text-xl font-black text-primary ml-2">{{ match.score_b }}</span>
+                {% endif %}
+              </div>
+            </div>
+
+            {% if match.stadium %}
+            <div class="flex items-center gap-2 pt-4 border-t border-slate-700 text-xs text-slate-400">
+              <span>{{ match.stadium.name }}</span>
+              <span>&bull;</span>
+              <span>{{ match.date|date:"d/m/y" }}</span>
+            </div>
+            {% endif %}
+          </a>
+          {% endfor %}
+        </div>
+
+        {% if forloop.last and forloop.counter > 1 %}
+          <hr class="my-10 border-slate-700">
+        {% endif %}
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="bg-slate-900/30 border border-slate-700 rounded-xl p-8 text-center">
+        <p class="text-slate-400 text-lg mb-4">Aucun match programm&eacute; pour le moment.</p>
+      </div>
+    {% endif %}
+  </div>
+
+  {% if recent_matches %}
+  <div class="mt-12 pt-8 border-t border-slate-700">
+    <h2 class="text-2xl font-black text-white mb-6">Derniers matchs</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {% for match in recent_matches %}
+      <div class="bg-slate-900/30 border border-slate-700 rounded-xl p-4">
+        <div class="flex justify-between items-center mb-3">
+          <span class="text-sm font-bold">{{ match.team_a.name }}</span>
+          <span class="text-lg font-black text-primary">
+            {% if match.score_a is not None %}
+              {{ match.score_a }} - {{ match.score_b }}
+            {% else %}
+              -
+            {% endif %}
+          </span>
+          <span class="text-sm font-bold">{{ match.team_b.name }}</span>
+        </div>
+        <p class="text-xs text-slate-400">{{ match.date|date:"d M Y" }} &bull; {{ match.date|date:"H:i" }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</section>
+
+<style>
+  @media (max-width: 640px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+{% endblock %}

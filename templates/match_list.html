@@ -1,0 +1,387 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<main class="flex-1 max-w-7xl mx-auto w-full px-4 md:px-10 py-8">
+  <!-- Hero Title Section -->
+  <div class="flex flex-col gap-4 mb-8">
+    <h1 class="text-slate-100 text-4xl font-black tracking-tight">Calendrier et Phase de Groupes</h1>
+    <p class="text-slate-400 text-lg max-w-2xl">Suivez tous les matchs du tournoi Intercité de PK17 au Stade FMSP. Retrouvez les horaires, les scores et le tableau final.</p>
+  </div>
+  <!-- Phase Toggle Switch -->
+  <div class="flex max-w-md mx-auto mb-10">
+    <div class="flex h-12 flex-1 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 p-1.5 backdrop-blur-md">
+      <a href="?phase=groups&group=A" class="flex h-full grow items-center justify-center rounded-lg px-4 {% if phase == 'groups' %}bg-primary text-white shadow-lg{% else %}text-slate-400 hover:text-slate-100{% endif %} text-sm font-bold transition-all">
+        Phase de Groupes
+      </a>
+      <a href="?phase=knockout" class="flex h-full grow items-center justify-center rounded-lg px-4 {% if phase == 'knockout' %}bg-primary text-white shadow-lg{% else %}text-slate-400 hover:text-slate-100{% endif %} text-sm font-medium transition-all">
+        Phase Éliminatoire
+      </a>
+    </div>
+  </div>
+
+  <!-- Group Tabs - Visible only in Groupes phase -->
+  {% if phase == 'groups' %}
+  <div class="mb-8 overflow-x-auto">
+    <div class="flex border-b border-primary/20 gap-8 min-w-max">
+      {% for g in groups %}
+      <a class="flex flex-col items-center justify-center border-b-4 {% if g == current_group %}border-primary text-primary{% else %}border-transparent text-slate-400 hover:text-slate-200{% endif %} pb-3 pt-2 font-{% if g == current_group %}bold{% else %}medium{% endif %} px-4 transition-colors" href="?phase=groups&group={{ g }}">
+        Poule {{ g }}
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Weekend Schedule Section -->
+  <div class="space-y-12">
+    <section>
+      <div class="flex items-center gap-3 mb-6">
+        <span class="material-symbols-outlined text-primary"></span>
+        <h3 class="text-2xl font-bold text-slate-100">Calendrier des Matchs</h3>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% if phase == 'knockout' %}
+          {% for m in matches %}
+          <div class="{% if m.status == 'live' %}bg-primary/5 border border-primary/30{% else %}bg-slate-900/40 border border-slate-800{% endif %} rounded-xl p-5 hover:border-primary/60 transition-all relative overflow-hidden group">
+            {% if m.status == 'live' %}
+            <div class="absolute top-0 right-0 p-2">
+              <span class="bg-primary text-[10px] text-white font-black px-2 py-0.5 rounded-full flex items-center gap-1 animate-pulse">
+                <span class="size-1.5 bg-white rounded-full"></span> EN DIRECT
+              </span>
+            </div>
+            {% endif %}
+            <div class="flex flex-col gap-4">
+              <div class="flex justify-between items-center px-2">
+                <div class="flex flex-col items-center gap-2 w-24">
+                  <div class="size-14 rounded-full bg-slate-800 flex items-center justify-center border border-primary/20 overflow-hidden shadow-inner">
+                    {% if m.team_a.logo %}<img class="w-10 h-10 object-contain" src="{{ m.team_a.logo.url }}" alt="{{ m.team_a.name }}">{% else %}<span class="text-sm font-bold">{{ m.team_a.name|truncatechars:8 }}</span>{% endif %}
+                  </div>
+                  <span class="text-xs font-bold text-center truncate w-full">{{ m.team_a.name }}</span>
+                </div>
+                <div class="flex flex-col items-center">
+                  {% if m.score_a is not None %}
+                  <span class="text-3xl font-black text-primary">{{ m.score_a }} - {{ m.score_b }}</span>
+                  <span class="text-[10px] text-slate-400 uppercase font-bold tracking-widest mt-1">{{ m.status|capfirst }}</span>
+                  {% else %}
+                  <span class="text-2xl font-black text-slate-500">VS</span>
+                  <span class="text-[10px] text-slate-500 uppercase font-bold tracking-widest mt-1">À Venir</span>
+                  {% endif %}
+                </div>
+                <div class="flex flex-col items-center gap-2 w-24">
+                  <div class="size-14 rounded-full bg-slate-800 flex items-center justify-center border border-primary/20 overflow-hidden shadow-inner">
+                    {% if m.team_b.logo %}<img class="w-10 h-10 object-contain" src="{{ m.team_b.logo.url }}" alt="{{ m.team_b.name }}">{% else %}<span class="text-sm font-bold">{{ m.team_b.name|truncatechars:8 }}</span>{% endif %}
+                  </div>
+                  <span class="text-xs font-bold text-center truncate w-full">{{ m.team_b.name }}</span>
+                </div>
+              </div>
+              <div class="border-t {% if m.status == 'live' %}border-primary/10{% else %}border-slate-800{% endif %} pt-3 flex flex-col gap-1">
+                <div class="flex items-center gap-2 text-slate-400 text-xs">
+                  <span class="material-symbols-outlined text-sm"></span>
+                  <span>Stade FMSP - Douala</span>
+                </div>
+                <div class="flex items-center gap-2 text-slate-400 text-xs">
+                  <span class="material-symbols-outlined text-sm"></span>
+                  <span>{{ m.date|date:'l, H:i' }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% empty %}
+          <p class="text-slate-400 col-span-full text-center py-8">Aucun match programmé pour le moment.</p>
+          {% endfor %}
+        {% else %}
+          {% for m in matches %}
+          <div class="{% if m.status == 'live' %}bg-primary/5 border border-primary/30{% else %}bg-slate-900/40 border border-slate-800{% endif %} rounded-xl p-5 hover:border-primary/60 transition-all relative overflow-hidden group">
+            {% if m.status == 'live' %}
+            <div class="absolute top-0 right-0 p-2">
+              <span class="bg-primary text-[10px] text-white font-black px-2 py-0.5 rounded-full flex items-center gap-1 animate-pulse">
+                <span class="size-1.5 bg-white rounded-full"></span> EN DIRECT
+              </span>
+            </div>
+            {% endif %}
+            <div class="flex flex-col gap-4">
+              <div class="flex justify-between items-center px-2">
+                <div class="flex flex-col items-center gap-2 w-24">
+                  <div class="size-14 rounded-full bg-slate-800 flex items-center justify-center border border-primary/20 overflow-hidden shadow-inner">
+                    {% if m.team_a.logo %}<img class="w-10 h-10 object-contain" src="{{ m.team_a.logo.url }}" alt="{{ m.team_a.name }}">{% else %}<span class="text-sm font-bold">{{ m.team_a.name|truncatechars:8 }}</span>{% endif %}
+                  </div>
+                  <span class="text-xs font-bold text-center truncate w-full">{{ m.team_a.name }}</span>
+                </div>
+                <div class="flex flex-col items-center">
+                  {% if m.score_a is not None %}
+                  <span class="text-3xl font-black text-primary">{{ m.score_a }} - {{ m.score_b }}</span>
+                  <span class="text-[10px] text-slate-400 uppercase font-bold tracking-widest mt-1">{{ m.status}}</span>
+                  {% else %}
+                  <span class="text-2xl font-black text-slate-500">VS</span>
+                  <span class="text-[10px] text-slate-500 uppercase font-bold tracking-widest mt-1">À Venir</span>
+                  {% endif %}
+                </div>
+                <div class="flex flex-col items-center gap-2 w-24">
+                  <div class="size-14 rounded-full bg-slate-800 flex items-center justify-center border border-primary/20 overflow-hidden shadow-inner">
+                    {% if m.team_b.logo %}<img class="w-10 h-10 object-contain" src="{{ m.team_b.logo.url }}" alt="{{ m.team_b.name }}">{% else %}<span class="text-sm font-bold">{{ m.team_b.name|truncatechars:8 }}</span>{% endif %}
+                  </div>
+                  <span class="text-xs font-bold text-center truncate w-full">{{ m.team_b.name }}</span>
+                </div>
+              </div>
+              <div class="border-t {% if m.status == 'live' %}border-primary/10{% else %}border-slate-800{% endif %} pt-3 flex flex-col gap-1">
+                <div class="flex items-center gap-2 text-slate-400 text-xs">
+                  <span class="material-symbols-outlined text-sm"></span>
+                  <span>Stade FMSP - Douala</span>
+                </div>
+                <div class="flex items-center gap-2 text-slate-400 text-xs">
+                  <span class="material-symbols-outlined text-sm"></span>
+                  <span>{{ m.date|date:'l, H:i' }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% empty %}
+          <p class="text-slate-400">Aucun match programmé pour le moment.</p>
+          {% endfor %}
+        {% endif %}
+      </div>
+    </section>
+
+    <!-- Bracket Visualization Preview -->
+    {% if phase == 'knockout' %}
+    <section class="mt-16">
+      <div class="flex items-center justify-between mb-8">
+        <div class="flex items-center gap-3">
+          <span class="material-symbols-outlined text-primary text-2xl">emoji_events</span>
+          <h3 class="text-2xl font-bold text-slate-100">Tableau Éliminatoire</h3>
+        </div>
+      </div>
+
+      <!-- Tournament Bracket -->
+      <div class="overflow-x-auto pb-6">
+        <div class="min-w-[1200px] flex flex-col gap-8">
+          <!-- Matchs actuels -->
+          <div class="flex items-stretch gap-12 justify-between">
+            
+            <!-- Match Section 1 -->
+            {% if matches|length > 0 %}
+            {% with match=matches.0 %}
+            <div class="flex-1 max-w-sm">
+              <div class="text-[10px] uppercase font-black text-slate-500 tracking-widest mb-4">
+                {% if match.is_return_leg %}Match Retour{% else %}Match Aller{% endif %}
+              </div>
+              <div class="bg-slate-900/40 border border-slate-800 rounded-lg p-4 shadow-lg">
+                <!-- Team A -->
+                <div class="flex items-center justify-between mb-3 pb-2">
+                  <div class="flex items-center gap-2 flex-1">
+                    <div class="size-10 rounded-full bg-slate-800 flex items-center justify-center border border-primary/20 overflow-hidden">
+                      {% if match.team_a.logo %}<img class="w-6 h-6 object-contain" src="{{ match.team_a.logo.url }}">{% else %}<span class="text-xs font-bold">{{ match.team_a.name|truncatechars:3 }}</span>{% endif %}
+                    </div>
+                    <span class="text-xs font-bold text-slate-200">{{ match.team_a.name }}</span>
+                  </div>
+                  <span class="text-sm font-black text-primary">
+                    {% if match.status == 'upcoming' %}─{% elif match.score_a is None %}0{% else %}{{ match.score_a }}{% endif %}
+                  </span>
+                </div>
+
+                <!-- Separator -->
+                <div class="border-t border-slate-700 my-2"></div>
+
+                <!-- Team B -->
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2 flex-1">
+                    <div class="size-10 rounded-full bg-slate-800 flex items-center justify-center border border-primary/20 overflow-hidden">
+                      {% if match.team_b.logo %}<img class="w-6 h-6 object-contain" src="{{ match.team_b.logo.url }}">{% else %}<span class="text-xs font-bold">{{ match.team_b.name|truncatechars:3 }}</span>{% endif %}
+                    </div>
+                    <span class="text-xs font-bold text-slate-200">{{ match.team_b.name }}</span>
+                  </div>
+                  <span class="text-sm font-black text-primary">
+                    {% if match.status == 'upcoming' %}─{% elif match.score_b is None %}0{% else %}{{ match.score_b }}{% endif %}
+                  </span>
+                </div>
+
+                <!-- Status -->
+                <div class="mt-3 pt-2 border-t border-slate-700">
+                  <span class="text-[8px] font-bold text-slate-400 uppercase tracking-widest">
+                    {{ match.status|capfirst }}
+                  </span>
+                </div>
+              </div>
+            </div>
+            {% endwith %}
+            {% endif %}
+
+            <!-- Match Section 2 -->
+            {% if matches|length > 1 %}
+            {% with match=matches.1 %}
+            <div class="flex-1 max-w-sm">
+              <div class="text-[10px] uppercase font-black text-slate-500 tracking-widest mb-4">
+                {% if match.is_return_leg %}Match Retour{% else %}Match Aller{% endif %}
+              </div>
+              <div class="bg-slate-900/40 border border-slate-800 rounded-lg p-4 shadow-lg">
+                <!-- Team A -->
+                <div class="flex items-center justify-between mb-3 pb-2">
+                  <div class="flex items-center gap-2 flex-1">
+                    <div class="size-10 rounded-full bg-slate-800 flex items-center justify-center border border-primary/20 overflow-hidden">
+                      {% if match.team_a.logo %}<img class="w-6 h-6 object-contain" src="{{ match.team_a.logo.url }}">{% else %}<span class="text-xs font-bold">{{ match.team_a.name|truncatechars:3 }}</span>{% endif %}
+                    </div>
+                    <span class="text-xs font-bold text-slate-200">{{ match.team_a.name }}</span>
+                  </div>
+                  <span class="text-sm font-black text-primary">
+                    {% if match.status == 'upcoming' %}─{% elif match.score_a is None %}0{% else %}{{ match.score_a }}{% endif %}
+                  </span>
+                </div>
+
+                <!-- Separator -->
+                <div class="border-t border-slate-700 my-2"></div>
+
+                <!-- Team B -->
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2 flex-1">
+                    <div class="size-10 rounded-full bg-slate-800 flex items-center justify-center border border-primary/20 overflow-hidden">
+                      {% if match.team_b.logo %}<img class="w-6 h-6 object-contain" src="{{ match.team_b.logo.url }}">{% else %}<span class="text-xs font-bold">{{ match.team_b.name|truncatechars:3 }}</span>{% endif %}
+                    </div>
+                    <span class="text-xs font-bold text-slate-200">{{ match.team_b.name }}</span>
+                  </div>
+                  <span class="text-sm font-black text-primary">
+                    {% if match.status == 'upcoming' %}─{% elif match.score_b is None %}0{% else %}{{ match.score_b }}{% endif %}
+                  </span>
+                </div>
+
+                <!-- Status -->
+                <div class="mt-3 pt-2 border-t border-slate-700">
+                  <span class="text-[8px] font-bold text-slate-400 uppercase tracking-widest">
+                    {{ match.status|capfirst }}
+                  </span>
+                </div>
+              </div>
+            </div>
+            {% endwith %}
+            {% endif %}
+
+            <!-- Match Section 3 -->
+            {% if matches|length > 2 %}
+            {% with match=matches.2 %}
+            <div class="flex-1 max-w-sm">
+              <div class="text-[10px] uppercase font-black text-slate-500 tracking-widest mb-4">
+                {% if match.is_return_leg %}Match Retour{% else %}Match Aller{% endif %}
+              </div>
+              <div class="bg-slate-900/40 border border-slate-800 rounded-lg p-4 shadow-lg">
+                <!-- Team A -->
+                <div class="flex items-center justify-between mb-3 pb-2">
+                  <div class="flex items-center gap-2 flex-1">
+                    <div class="size-10 rounded-full bg-slate-800 flex items-center justify-center border border-primary/20 overflow-hidden">
+                      {% if match.team_a.logo %}<img class="w-6 h-6 object-contain" src="{{ match.team_a.logo.url }}">{% else %}<span class="text-xs font-bold">{{ match.team_a.name|truncatechars:3 }}</span>{% endif %}
+                    </div>
+                    <span class="text-xs font-bold text-slate-200">{{ match.team_a.name }}</span>
+                  </div>
+                  <span class="text-sm font-black text-primary">
+                    {% if match.status == 'upcoming' %}─{% elif match.score_a is None %}0{% else %}{{ match.score_a }}{% endif %}
+                  </span>
+                </div>
+
+                <!-- Separator -->
+                <div class="border-t border-slate-700 my-2"></div>
+
+                <!-- Team B -->
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2 flex-1">
+                    <div class="size-10 rounded-full bg-slate-800 flex items-center justify-center border border-primary/20 overflow-hidden">
+                      {% if match.team_b.logo %}<img class="w-6 h-6 object-contain" src="{{ match.team_b.logo.url }}">{% else %}<span class="text-xs font-bold">{{ match.team_b.name|truncatechars:3 }}</span>{% endif %}
+                    </div>
+                    <span class="text-xs font-bold text-slate-200">{{ match.team_b.name }}</span>
+                  </div>
+                  <span class="text-sm font-black text-primary">
+                    {% if match.status == 'upcoming' %}─{% elif match.score_b is None %}0{% else %}{{ match.score_b }}{% endif %}
+                  </span>
+                </div>
+
+                <!-- Status -->
+                <div class="mt-3 pt-2 border-t border-slate-700">
+                  <span class="text-[8px] font-bold text-slate-400 uppercase tracking-widest">
+                    {{ match.status|capfirst }}
+                  </span>
+                </div>
+              </div>
+            </div>
+            {% endwith %}
+            {% endif %}
+
+            <!-- Match Section 4 -->
+            {% if matches|length > 3 %}
+            {% with match=matches.3 %}
+            <div class="flex-1 max-w-sm">
+              <div class="text-[10px] uppercase font-black text-slate-500 tracking-widest mb-4">
+                {% if match.is_return_leg %}Match Retour{% else %}Match Aller{% endif %}
+              </div>
+              <div class="bg-slate-900/40 border border-slate-800 rounded-lg p-4 shadow-lg">
+                <!-- Team A -->
+                <div class="flex items-center justify-between mb-3 pb-2">
+                  <div class="flex items-center gap-2 flex-1">
+                    <div class="size-10 rounded-full bg-slate-800 flex items-center justify-center border border-primary/20 overflow-hidden">
+                      {% if match.team_a.logo %}<img class="w-6 h-6 object-contain" src="{{ match.team_a.logo.url }}">{% else %}<span class="text-xs font-bold">{{ match.team_a.name|truncatechars:3 }}</span>{% endif %}
+                    </div>
+                    <span class="text-xs font-bold text-slate-200">{{ match.team_a.name }}</span>
+                  </div>
+                  <span class="text-sm font-black text-primary">
+                    {% if match.status == 'upcoming' %}─{% elif match.score_a is None %}0{% else %}{{ match.score_a }}{% endif %}
+                  </span>
+                </div>
+
+                <!-- Separator -->
+                <div class="border-t border-slate-700 my-2"></div>
+
+                <!-- Team B -->
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2 flex-1">
+                    <div class="size-10 rounded-full bg-slate-800 flex items-center justify-center border border-primary/20 overflow-hidden">
+                      {% if match.team_b.logo %}<img class="w-6 h-6 object-contain" src="{{ match.team_b.logo.url }}">{% else %}<span class="text-xs font-bold">{{ match.team_b.name|truncatechars:3 }}</span>{% endif %}
+                    </div>
+                    <span class="text-xs font-bold text-slate-200">{{ match.team_b.name }}</span>
+                  </div>
+                  <span class="text-sm font-black text-primary">
+                    {% if match.status == 'upcoming' %}─{% elif match.score_b is None %}0{% else %}{{ match.score_b }}{% endif %}
+                  </span>
+                </div>
+
+                <!-- Status -->
+                <div class="mt-3 pt-2 border-t border-slate-700">
+                  <span class="text-[8px] font-bold text-slate-400 uppercase tracking-widest">
+                    {{ match.status|capfirst }}
+                  </span>
+                </div>
+              </div>
+            </div>
+            {% endwith %}
+            {% endif %}
+
+          </div>
+
+          <!-- Bracket Lines -->
+          <div class="flex items-center justify-between px-4 h-12">
+            <div class="flex-1 border-t-2 border-primary/30 h-full"></div>
+            <div class="w-12 h-full border-r-2 border-primary/30 mx-2"></div>
+            <div class="flex-1 border-t-2 border-primary/30 h-full"></div>
+            <div class="w-12 h-full border-r-2 border-primary/30 mx-2"></div>
+            <div class="flex-1 border-t-2 border-primary/30 h-full"></div>
+            <div class="w-12 h-full border-r-2 border-primary/30 mx-2"></div>
+            <div class="flex-1 border-t-2 border-primary/30 h-full"></div>
+          </div>
+
+          <!-- Finals Preview -->
+          <div class="flex items-center justify-center mt-8">
+            <div class="max-w-sm w-full">
+              <div class="text-[10px] uppercase font-black text-slate-500 tracking-widest mb-4 text-center">Grande Finale</div>
+              <div class="bg-gradient-to-r from-primary/20 to-primary/5 border-2 border-primary/30 rounded-lg p-6 text-center shadow-lg">
+                <span class="material-symbols-outlined text-5xl text-primary block mb-3">🏆</span>
+                <p class="text-sm font-black text-slate-100 uppercase tracking-widest">À déterminer</p>
+                <p class="text-xs text-slate-500 mt-2">Gagnant 1 vs Gagnant 2</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    {% endif %}
+  </div>
+
+</main>
+
+{% endblock %}
+

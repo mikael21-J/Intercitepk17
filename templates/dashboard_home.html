@@ -1,0 +1,86 @@
+﻿{% extends 'base.html' %}
+
+{% block content %}
+  {% load static %}
+  <style>
+    .glass-card {
+      background: rgba(19, 236, 91, 0.05);
+      border: 1px solid rgba(19, 236, 91, 0.1);
+      backdrop-filter: blur(10px);
+    }
+  </style>
+
+  <main class="flex-1 flex flex-col items-center justify-center px-6 py-12 lg:px-40">
+    <div class="max-w-5xl w-full">
+      <div class="relative rounded-xl overflow-hidden mb-12 h-64 flex items-end group shadow-2xl shadow-primary/10">
+        <div class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110" data-alt="Stade de football illumine la nuit" style='background-image: linear-gradient(to top, rgba(16, 34, 22, 1) 0%, rgba(16, 34, 22, 0.4) 60%, rgba(16, 34, 22, 0) 100%), url("https://lh3.googleusercontent.com/aida-public/AB6AXuBLOo7stIg5_J1c95fphOqz99wyBVCnx70AQc9EIuSVdwhd16934p4oHIefRLEtjh2X2BZ4Ozz5z-lBjMsXqISsxAtIK3Fs-d1BRJ5BMYH6xA4O9N_uxozv7baXX3o-hzSK294mtypTKwM7ryxmU85vSwsla43OwFjKK4P3nRx4hlHRNNFO4Umm9vFNcgUQo9zXe392XNYb1EwiKr5KABUqQVkipUHJT5wujcIJE6NW5RSqd-d06q67roYZUIvrFdVU6ImOjieOktkd");'></div>
+        <div class="relative p-8 w-full">
+          <h1 class="text-white text-4xl font-bold leading-tight mb-2">Tableau de Bord</h1>
+          <p class="text-primary font-medium">Saison Intercite 2026 • Administration</p>
+        </div>
+      </div>
+
+      <div class="text-center mb-12">
+        <h2 class="text-slate-900 dark:text-slate-100 text-3xl font-bold mb-4">Bienvenue sur votre espace</h2>
+        <p class="text-slate-600 dark:text-slate-400 text-lg max-w-2xl mx-auto">
+          Choisissez le module d'administration à ouvrir pour piloter la compétition.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-8">
+        <div class="glass-card group p-8 rounded-xl flex flex-col items-center text-center transition-all duration-300 hover:-translate-y-1 hover:border-primary/60 hover:shadow-xl hover:shadow-primary/10 cursor-pointer" onclick="window.location.href='{% url "admin_login" %}?next={% url "admin_dashboard" %}' ">
+          <div class="w-20 h-20 rounded-full bg-primary/20 flex items-center justify-center mb-6 group-hover:bg-primary transition-colors">
+            <span class="material-symbols-outlined text-4xl text-primary group-hover:text-background-dark">
+              <img src="{% static 'images/logo.png' %}" alt="Logo Intercite" class="w-full h-full object-contain" />
+            </span>
+          </div>
+          <h3 class="text-2xl font-bold mb-4 text-slate-900 dark:text-slate-100">Gestion des matchs</h3>
+          <p class="text-slate-600 dark:text-slate-400 mb-6 leading-relaxed">
+            Gere les matchs en direct, les scores et les statistiques en temps reel.
+          </p>
+          <div class="mt-auto w-full">
+            <button onclick="window.location.href='{% url 'admin_login' %}?next={% url 'admin_dashboard' %}'" class="w-full border-2 border-primary text-primary hover:bg-primary hover:text-background-dark font-bold py-3 rounded-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/20">
+              Acceder a la gestion des matchs
+            </button>
+            <p class="text-xs text-slate-500 mt-4 italic">Accès restreint au personnel autorisé uniquement</p>
+          </div>
+        </div>
+
+        <div class="glass-card group p-8 rounded-xl flex flex-col items-center text-center transition-all duration-300 hover:-translate-y-1 hover:border-primary/60 hover:shadow-xl hover:shadow-primary/10 cursor-pointer" onclick="window.location.href='{% url "admin_login" %}?next={% url "admin_team_management" %}'">
+          <div class="w-20 h-20 rounded-full bg-primary/20 flex items-center justify-center mb-6 group-hover:bg-primary transition-colors">
+            <span class="material-symbols-outlined text-4xl text-primary group-hover:text-background-dark">groups</span>
+          </div>
+          <h3 class="text-2xl font-bold mb-4 text-slate-900 dark:text-slate-100">Gestion des équipes</h3>
+          <p class="text-slate-600 dark:text-slate-400 mb-6 leading-relaxed">
+            Ajoute des équipes et gère leurs joueurs sans exposer ces actions dans la partie publique.
+          </p>
+          <div class="mt-auto w-full">
+            <button onclick="window.location.href='{% url 'admin_login' %}?next={% url 'admin_team_management' %}'" class="w-full border-2 border-primary text-primary hover:bg-primary hover:text-background-dark font-bold py-3 rounded-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/20">
+              Accéder à la gestion des équipes
+            </button>
+            <p class="text-xs text-slate-500 mt-4 italic">Accès restreint au personnel autorisé uniquement</p>
+          </div>
+        </div>
+
+        <div class="glass-card group p-8 rounded-xl flex flex-col items-center text-center transition-all duration-300 hover:-translate-y-1 hover:border-primary/60 hover:shadow-xl hover:shadow-primary/10 cursor-pointer" onclick="window.location.href='{% url "admin_login" %}?next={% url "admin_finals_list" %}'">
+          <div class="w-20 h-20 rounded-full bg-white flex items-center justify-center mb-6 group-hover:bg-primary transition-colors overflow-hidden">
+            <img src="{% static 'images/coupe.jpg' %}" alt="coupe" class="w-full h-full object-contain" />
+          </div>
+
+          <h3 class="text-2xl font-bold mb-4 text-slate-900 dark:text-slate-100">Gestion des phases finales</h3>
+          <p class="text-slate-600 dark:text-slate-400 mb-6 leading-relaxed">
+            Sélectionnez jusqu'à 16 équipes qualifiées et programmez les matchs de la phase knockout.
+          </p>
+
+          <div class="mt-auto w-full">
+            <button onclick="window.location.href='{% url 'admin_login' %}?next={% url 'admin_finals_list' %}'" class="w-full border-2 border-primary text-primary hover:bg-primary hover:text-background-dark font-bold py-3 rounded-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/20">
+              Gérer les phases finales
+            </button>
+            <p class="text-xs text-slate-500 mt-4 italic">Accès restreint au personnel autorisé uniquement</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+{% endblock %}
+

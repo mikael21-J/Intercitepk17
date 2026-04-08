@@ -1,0 +1,168 @@
+﻿{% extends 'base.html' %}
+
+{% block content %}
+<main class="flex-1 px-4 py-6 max-w-6xl mx-auto">
+  <!-- Match Header -->
+  <div class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-6 mb-6">
+    <div class="flex items-center justify-between mb-4">
+      <h1 class="text-3xl font-bold text-slate-900 dark:text-slate-100">
+        {% if final_match.status == 'live' %}LIVE{% elif final_match.status == 'paused' %}PAUSE{% elif final_match.status == 'finished' %}OK{% else %}CAL{% endif %}
+        Controle du match
+      </h1>
+      <span class="text-sm font-bold px-3 py-1 rounded-full
+        {% if final_match.status == 'upcoming' %}bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300
+        {% elif final_match.status == 'live' %}bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300
+        {% elif final_match.status == 'paused' %}bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300
+        {% else %}bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300
+        {% endif %}">
+        {% if final_match.status == 'upcoming' %}A VENIR
+        {% elif final_match.status == 'live' %}EN DIRECT
+        {% elif final_match.status == 'paused' %}EN PAUSE
+        {% else %}TERMINE
+        {% endif %}
+      </span>
+      <p class='mt-2 text-xs text-slate-500 dark:text-slate-400'>{{ final_match.get_round_display }}</p>
+    </div>
+
+    <!-- Score Display -->
+    <div class="grid md:grid-cols-3 gap-4 items-center">
+      <!-- Team A -->
+      <div class="text-center">
+        {% if final_match.team_a.logo %}
+          <img src="{{ final_match.team_a.logo.url }}" alt="{{ final_match.team_a.name }}" class="w-16 h-16 mx-auto mb-2 rounded-lg object-contain">
+        {% else %}
+          <div class="w-16 h-16 mx-auto mb-2 rounded-lg bg-slate-300 dark:bg-slate-600 flex items-center justify-center">LOGO</div>
+        {% endif %}
+        <h2 class="font-bold text-slate-900 dark:text-slate-100">{{ final_match.team_a.name }}</h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400">{{ final_match.team_a.city }}</p>
+      </div>
+
+      <!-- Score -->
+      <div class="text-center border-2 border-slate-200 dark:border-slate-700 rounded-lg p-4 bg-white dark:bg-slate-700">
+        <div class="text-5xl font-bold text-primary mb-2">
+          {{ final_match.score_a|default:"0" }} - {{ final_match.score_b|default:"0" }}
+        </div>
+        <p class="text-sm text-slate-600 dark:text-slate-400">
+          Stade {{ final_match.stadium.name }} - {{ final_match.date|date:"d/m/Y H:i" }}
+        </p>
+      </div>
+
+      <!-- Team B -->
+      <div class="text-center">
+        {% if final_match.team_b.logo %}
+          <img src="{{ final_match.team_b.logo.url }}" alt="{{ final_match.team_b.name }}" class="w-16 h-16 mx-auto mb-2 rounded-lg object-contain">
+        {% else %}
+          <div class="w-16 h-16 mx-auto mb-2 rounded-lg bg-slate-300 dark:bg-slate-600 flex items-center justify-center">LOGO</div>
+        {% endif %}
+        <h2 class="font-bold text-slate-900 dark:text-slate-100">{{ final_match.team_b.name }}</h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400">{{ final_match.team_b.city }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Control Panel -->
+  <div class="grid md:grid-cols-3 gap-6 mb-6">
+    <!-- Match Actions -->
+    <div class="md:col-span-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-6">
+      <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mb-4">Actions du Match</h3>
+
+      <div class="space-y-3">
+        {% if final_match.status == 'upcoming' %}
+          <form method="POST" class="inline-block w-full">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="start_match">
+            <button type="submit" class="w-full bg-green-500 text-white hover:bg-green-600 font-bold py-3 rounded-lg transition-all">
+              Demarrer le match
+            </button>
+          </form>
+        {% endif %}
+
+        {% if final_match.status == 'live' %}
+          <form method="POST" class="inline-block w-full">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="pause_match">
+            <button type="submit" class="w-full bg-orange-500 text-white hover:bg-orange-600 font-bold py-3 rounded-lg transition-all">
+              Mettre en pause
+            </button>
+          </form>
+        {% endif %}
+
+        {% if final_match.status == 'paused' %}
+          <form method="POST" class="inline-block w-full">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="resume_match">
+            <button type="submit" class="w-full bg-green-500 text-white hover:bg-green-600 font-bold py-3 rounded-lg transition-all">
+              Relancer le match
+            </button>
+          </form>
+        {% endif %}
+
+        {% if final_match.status != 'finished' %}
+          <form method="POST" class="inline-block w-full">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="end_match">
+            <button type="submit" class="w-full bg-blue-500 text-white hover:bg-blue-600 font-bold py-3 rounded-lg transition-all">
+              Terminer le match
+            </button>
+          </form>
+        {% endif %}
+
+        <form method="POST" class="inline-block w-full" onsubmit="return confirm('Etes-vous sur de vouloir supprimer ce match ?');">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="delete_match">
+          <button type="submit" class="w-full bg-red-500 text-white hover:bg-red-600 font-bold py-3 rounded-lg transition-all">
+            Supprimer le match
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Score Update Panel -->
+    <div class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-6">
+      <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mb-4">Mise a jour des scores</h3>
+
+      <div class="space-y-4">
+        <!-- Team A Score -->
+        <div>
+          <label class="block text-sm font-bold text-slate-900 dark:text-slate-100 mb-2">
+            Score {{ final_match.team_a.name }}
+          </label>
+          <form method="POST" class="flex gap-2">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="update_score">
+            <input type="hidden" name="team" value="a">
+            <input type="number" name="score" value="{{ final_match.score_a|default:'0' }}" min="0" max="99" class="flex-1 px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-slate-100">
+            <button type="submit" class="bg-primary text-background-dark hover:bg-primary/90 font-bold py-2 px-4 rounded-lg transition-all">
+              OK
+            </button>
+          </form>
+        </div>
+
+        <!-- Team B Score -->
+        <div>
+          <label class="block text-sm font-bold text-slate-900 dark:text-slate-100 mb-2">
+            Score {{ final_match.team_b.name }}
+          </label>
+          <form method="POST" class="flex gap-2">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="update_score">
+            <input type="hidden" name="team" value="b">
+            <input type="number" name="score" value="{{ final_match.score_b|default:'0' }}" min="0" max="99" class="flex-1 px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-slate-100">
+            <button type="submit" class="bg-primary text-background-dark hover:bg-primary/90 font-bold py-2 px-4 rounded-lg transition-all">
+              OK
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Links -->
+  <div class="flex gap-2">
+    <a href="{% url 'admin_finals_list' %}" class="text-primary hover:underline">
+      Retour à la liste des phases finales
+    </a>
+  </div>
+</main>
+{% endblock %}
+

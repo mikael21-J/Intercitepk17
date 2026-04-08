@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="max-w-5xl mx-auto px-4 py-12">
+  <div class="flex gap-8">
+    <div class="w-40 h-40 rounded-xl bg-slate-800 flex items-center justify-center overflow-hidden">
+      {% if team.logo %}
+        <img src="{{ team.logo.url }}" alt="{{ team.name }}">
+      {% endif %}
+    </div>
+    <div>
+      <h1 class="text-3xl font-black">{{ team.name }}</h1>
+      <p class="text-sm text-slate-400">{{ team.city }} • Entraineur: {{ team.coach_name }}</p>
+
+      <div class="mt-4 grid grid-cols-2 gap-4">
+        <div class="bg-background-dark/50 p-4 rounded-lg">
+          <div class="text-xs text-slate-400">Matchs joues</div>
+          <div class="font-black text-xl">{{ team.played }}</div>
+        </div>
+        <div class="bg-background-dark/50 p-4 rounded-lg">
+          <div class="text-xs text-slate-400">Points</div>
+          <div class="font-black text-xl">{{ team.points }}</div>
+        </div>
+      </div>
+
+      <p class="mt-4 text-xs text-slate-400">
+        {{ team.wins }} victoires • {{ team.draws }} nuls • {{ team.losses }} defaites
+        • Buts: {{ team.goals_for }} pour / {{ team.goals_against }} contre
+      </p>
+    </div>
+  </div>
+
+  <section class="mt-8">
+    <div class="flex justify-between items-center mb-4">
+      <h3 class="font-black">Effectif</h3>
+      <span class="text-sm text-slate-400">Consultation uniquement</span>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {% for p in team.players.all %}
+      <a href="{% url 'player_detail' p.pk %}" class="bg-background-dark/40 p-4 rounded-lg flex items-center gap-4 border border-primary/10 transition-all duration-300 hover:-translate-y-1 hover:border-primary/60 hover:shadow-lg hover:shadow-primary/10 hover:bg-background-dark/70">
+        <div class="w-14 h-14 rounded-full bg-slate-800 overflow-hidden">
+          {% if p.photo %}
+            <img src="{{ p.photo.url }}" alt="{{ p.full_name }}">
+          {% endif %}
+        </div>
+        <div>
+          <div class="font-bold">
+            {{ p.full_name }}
+            <span class="text-slate-400">#{{ p.number }}</span>
+          </div>
+          <div class="text-xs text-slate-400">
+            {{ p.get_position_display }} • {{ p.date_of_birth|date:"Y" }}
+          </div>
+        </div>
+      </a>
+      {% empty %}
+      <div class="bg-background-dark/40 p-8 rounded-lg text-center col-span-2 text-slate-400">
+        <p class="mb-4">Aucun joueur enregistré pour cette équipe.</p>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+</section>
+{% endblock %}

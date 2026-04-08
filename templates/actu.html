@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="max-w-7xl mx-auto px-4 py-12">
+  <div class="mb-12">
+    <h1 class="text-4xl font-black text-white mb-3">Actualités et statistiques</h1>
+    <p class="text-slate-400 text-lg">Restez informé de l'évolution du tournoi et consultez les statistiques en direct.</p>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-12">
+    <div class="bg-slate-900/30 border border-slate-800 rounded-xl p-4">
+      <h3 class="text-lg font-bold text-white mb-2">Meilleur buteur</h3>
+      {% if best_scorer %}
+        <p class="text-primary font-black text-xl">{{ best_scorer.full_name }}</p>
+        <p class="text-slate-300 text-sm">Équipe : {{ best_scorer.team.name }}</p>
+        <p class="text-slate-300 text-sm">Buts : {{ best_scorer.goals }}</p>
+      {% else %}
+        <p class="text-slate-400 text-sm">Pas encore de buteur enregistré.</p>
+      {% endif %}
+
+      <div class="mt-4">
+        <h4 class="text-sm font-bold text-white mb-2">Top 5 des meilleurs buteurs</h4>
+        {% if top_scorers %}
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="text-slate-400 text-xs uppercase">
+                <th class="text-left py-1">#</th>
+                <th class="text-left py-1">Nom</th>
+                <th class="text-left py-1">Équipe</th>
+                <th class="text-right py-1">Buts</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for scorer in top_scorers|slice:":5" %}
+                <tr class="border-t border-slate-800">
+                  <td class="py-1">{{ forloop.counter }}</td>
+                  <td class="py-1">{{ scorer.full_name }}</td>
+                  <td class="py-1">{{ scorer.team.name }}</td>
+                  <td class="py-1 text-right font-black text-primary">{{ scorer.goals }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <p class="text-slate-400 text-sm">Aucun buteur disponible.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="bg-slate-900/30 border border-slate-800 rounded-xl p-4">
+      <h3 class="text-lg font-bold text-white mb-2">Meilleur passeur</h3>
+      {% if best_assist %}
+        <p class="text-primary font-black text-xl">{{ best_assist.full_name }}</p>
+        <p class="text-slate-300 text-sm">Équipe : {{ best_assist.team.name }}</p>
+        <p class="text-slate-300 text-sm">Passes : {{ best_assist.assists }}</p>
+      {% else %}
+        <p class="text-slate-400 text-sm">Pas encore de passeur évalué.</p>
+      {% endif %}
+
+      <div class="mt-4">
+        <h4 class="text-sm font-bold text-white mb-2">Top 5 des meilleurs passeurs</h4>
+        {% if top_assists %}
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="text-slate-400 text-xs uppercase">
+                <th class="text-left py-1">#</th>
+                <th class="text-left py-1">Nom</th>
+                <th class="text-left py-1">Équipe</th>
+                <th class="text-right py-1">Passes</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for assist in top_assists|slice:":5" %}
+                <tr class="border-t border-slate-800">
+                  <td class="py-1">{{ forloop.counter }}</td>
+                  <td class="py-1">{{ assist.full_name }}</td>
+                  <td class="py-1">{{ assist.team.name }}</td>
+                  <td class="py-1 text-right font-black text-primary">{{ assist.assists }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <p class="text-slate-400 text-sm">Aucun passeur disponible.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+    <div class="lg:col-span-2">
+      <h2 class="text-2xl font-black text-white mb-6 flex items-center gap-2">
+        <span class="w-1.5 h-8 bg-primary rounded-full"></span>
+        Annonces et actualités
+      </h2>
+
+      {% if publications %}
+      <div class="space-y-4">
+        {% for pub in publications %}
+        <div class="bg-slate-900/30 border border-slate-700 rounded-xl p-6 hover:border-slate-600 hover:bg-slate-900/40 transition-all">
+          {% if pub.image %}
+          <div class="mb-4">
+            <img src="{{ pub.image.url }}" alt="{{ pub.title }}" class="w-full h-48 object-cover rounded-lg border border-slate-700">
+          </div>
+          {% endif %}
+
+          <h3 class="text-xl font-bold text-white mb-2">{{ pub.title }}</h3>
+          <p class="text-slate-300 mb-3 whitespace-pre-line">{{ pub.description }}</p>
+
+
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <div class="flex items-center gap-4">
+              <span>{{ pub.created_at|date:"d/m/Y" }}</span>
+              <span>{{ pub.published_at|date:"H:i" }}</span>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="bg-slate-900/30 border border-slate-700 rounded-xl p-12 text-center">
+        <p class="text-slate-400">Aucune annonce pour le moment.</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <div>
+      <h2 class="text-2xl font-black text-white mb-6 flex items-center gap-2">
+        <span class="w-1.5 h-8 bg-emerald-500 rounded-full"></span>
+        Derniers résultats
+      </h2>
+
+      {% if finished_matches_with_scores %}
+      <div class="space-y-3">
+        {% for match in finished_matches_with_scores %}
+        <a href="{{ match.detail_url }}" class="block bg-slate-900/30 border border-slate-700 rounded-xl p-4 hover:border-slate-600 hover:bg-slate-900/40 transition-all" aria-label="Voir le détail du match {{ match.team_a.name }} contre {{ match.team_b.name }}">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-sm font-bold text-white">{{ match.team_a.name }}</span>
+            <span class="text-2xl font-black text-primary">
+              {% if match.score_a is not None %}
+                {{ match.score_a }} - {{ match.score_b }}
+              {% else %}
+                -
+              {% endif %}
+            </span>
+            <span class="text-sm font-bold text-white">{{ match.team_b.name }}</span>
+          </div>
+          <p class="mt-3 text-xs text-slate-400">{{ match.date|date:"d M Y - H:i" }}</p>
+        </a>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="bg-slate-900/30 border border-slate-700 rounded-xl p-8 text-center">
+        <p class="text-slate-400 text-sm">Aucun résultat disponible.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-12">
+    <div class="bg-slate-900/30 border border-slate-800 rounded-xl p-6 flex flex-col">
+      <p class="text-slate-400 text-sm mb-2 font-bold">TOTAL ÉQUIPES</p>
+      <p class="text-4xl font-black text-primary">{{ total_teams }}</p>
+    </div>
+    <div class="bg-slate-900/30 border border-slate-800 rounded-xl p-6 flex flex-col">
+      <p class="text-slate-400 text-sm mb-2 font-bold">TOTAL JOUEURS</p>
+      <p class="text-4xl font-black text-primary">{{ total_players }}</p>
+    </div>
+    <div class="bg-slate-900/30 border border-slate-800 rounded-xl p-6 flex flex-col">
+      <p class="text-slate-400 text-sm mb-2 font-bold">MATCHS PROGRAMMÉS</p>
+      <p class="text-4xl font-black text-primary">{{ total_matches }}</p>
+    </div>
+    <div class="bg-slate-900/30 border border-slate-800 rounded-xl p-6 flex flex-col">
+      <p class="text-slate-400 text-sm mb-2 font-bold">MATCHS TERMINÉS</p>
+      <p class="text-4xl font-black text-green-400">{{ finished_matches }}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .line-clamp-3 {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+  }
+</style>
+{% endblock %}

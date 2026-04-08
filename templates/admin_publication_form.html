@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="max-w-2xl mx-auto px-4 py-12">
+  <div class="mb-8 flex items-center justify-between">
+    <div>
+      <h1 class="text-4xl font-black text-white mb-2">{{ action }} une publication</h1>
+      <p class="text-slate-400">Annonces et évolutions du tournoi</p>
+    </div>
+    <a href="{% url 'admin_publications_list' %}" class="px-4 py-2 border border-primary text-primary rounded-lg hover:bg-primary/10">
+      Retour
+    </a>
+  </div>
+
+  <div class="bg-slate-900/30 border border-slate-800 rounded-2xl p-8">
+    <form method="post" enctype="multipart/form-data" class="space-y-6">
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+      <div class="bg-red-600/20 border border-red-500 rounded-lg p-4 text-red-200 text-sm">
+        {% for error in form.non_field_errors %}
+        <p>{{ error }}</p>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <div>
+        <label for="{{ form.title.id_for_label }}" class="block text-white font-bold mb-2">
+          {{ form.title.label }}
+        </label>
+        {{ form.title }}
+        {% for error in form.title.errors %}
+        <p class="text-red-400 text-sm mt-1">{{ error }}</p>
+        {% endfor %}
+      </div>
+
+      <div>
+        <label for="{{ form.description.id_for_label }}" class="block text-white font-bold mb-2">
+          {{ form.description.label }}
+        </label>
+        {{ form.description }}
+        {% for error in form.description.errors %}
+        <p class="text-red-400 text-sm mt-1">{{ error }}</p>
+        {% endfor %}
+      </div>
+
+      <div>
+        <label for="{{ form.image.id_for_label }}" class="block text-white font-bold mb-2">
+          {{ form.image.label }}
+        </label>
+        {{ form.image }}
+        {% if publication and publication.image %}
+        <div class="mt-3">
+          <p class="text-sm text-slate-400 mb-2">Image actuelle :</p>
+          <img src="{{ publication.image.url }}" alt="{{ publication.title }}" class="h-32 rounded-lg border border-slate-700">
+        </div>
+        {% endif %}
+        {% for error in form.image.errors %}
+        <p class="text-red-400 text-sm mt-1">{{ error }}</p>
+        {% endfor %}
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label for="{{ form.published_at.id_for_label }}" class="block text-white font-bold mb-2">
+            {{ form.published_at.label }}
+          </label>
+          {{ form.published_at }}
+          {% for error in form.published_at.errors %}
+          <p class="text-red-400 text-sm mt-1">{{ error }}</p>
+          {% endfor %}
+        </div>
+
+        <div class="flex items-end">
+          <label for="{{ form.is_published.id_for_label }}" class="flex items-center gap-2 text-white font-bold cursor-pointer">
+            {{ form.is_published }}
+            <span>{{ form.is_published.label }}</span>
+          </label>
+          {% for error in form.is_published.errors %}
+          <p class="text-red-400 text-sm mt-1">{{ error }}</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="flex gap-3 pt-4">
+        <button type="submit" class="flex-1 px-6 py-3 bg-primary hover:bg-primary/90 text-background-dark font-bold rounded-lg transition-colors">
+          ✅ {{ action }}
+        </button>
+        <a href="{% url 'admin_publications_list' %}" class="flex-1 px-6 py-3 bg-slate-700 hover:bg-slate-600 text-white font-bold rounded-lg transition-colors text-center">
+          ❌ Annuler
+        </a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

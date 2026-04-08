@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="mt-16 max-w-4xl mx-auto px-4 py-12">
+  <div class="mb-8 flex items-center justify-between">
+    <div>
+      <h1 class="text-3xl font-black text-white">📅 Programmer un match</h1>
+      <p class="text-slate-400">Choisissez la poule, les équipes et les conditions du match.</p>
+    </div>
+    <a href="{% url 'admin_dashboard' %}" class="px-4 py-2 border border-primary text-primary rounded-lg hover:bg-primary/10">Retour au dashboard</a>
+  </div>
+
+  <div class="bg-slate-900/30 border border-slate-800 rounded-2xl p-6">
+    <form method="post" class="space-y-6">
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+      <div class="bg-red-600/20 border border-red-500 rounded-lg p-3 text-sm text-red-200">
+        {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+      </div>
+      {% endif %}
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-white font-semibold mb-2">Poule</label>
+          <select id="group-select" class="w-full px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white">
+            <option value="">-- Choisir une poule --</option>
+            <option value="A">Poule A</option>
+            <option value="B">Poule B</option>
+            <option value="C">Poule C</option>
+            <option value="D">Poule D</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-white font-semibold mb-2">Stade</label>
+          {{ form.stadium }}
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-white font-semibold mb-2">Équipe A</label>
+          <select name="team_a" id="team-a-select" class="w-full px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white" required>
+            <option value="">Choisir une équipe</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-white font-semibold mb-2">Équipe B</label>
+          <select name="team_b" id="team-b-select" class="w-full px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white" required>
+            <option value="">Choisir une équipe</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-white font-semibold mb-2">Date et heure</label>
+          {{ form.date }}
+        </div>
+        <div class="flex items-end gap-2">
+          <label class="flex items-center gap-2 text-white font-semibold">
+            {{ form.is_return_leg }}
+            <span>Match retour</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2">
+        <a href="{% url 'admin_dashboard' %}" class="px-4 py-2 rounded-lg bg-slate-700 text-white hover:bg-slate-600">Annuler</a>
+        <button type="submit" class="px-6 py-2 rounded-lg bg-primary text-background-dark font-bold hover:bg-primary/90">Valider et enregistrer</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<script>
+  const teamsByGroup = {
+    A: [{% for team in teams_by_group.A %}{id: {{ team.pk }}, name: '{{ team.name|escapejs }}'},{% endfor %}],
+    B: [{% for team in teams_by_group.B %}{id: {{ team.pk }}, name: '{{ team.name|escapejs }}'},{% endfor %}],
+    C: [{% for team in teams_by_group.C %}{id: {{ team.pk }}, name: '{{ team.name|escapejs }}'},{% endfor %}],
+    D: [{% for team in teams_by_group.D %}{id: {{ team.pk }}, name: '{{ team.name|escapejs }}'},{% endfor %}],
+  };
+
+  const groupSelect = document.getElementById('group-select');
+  const teamASelect = document.getElementById('team-a-select');
+  const teamBSelect = document.getElementById('team-b-select');
+
+  groupSelect.addEventListener('change', function() {
+    const g = this.value;
+    const teams = teamsByGroup[g] || [];
+
+    teamASelect.innerHTML = '<option value="">Choisir une équipe</option>';
+    teamBSelect.innerHTML = '<option value="">Choisir une équipe</option>';
+
+    teams.forEach(team => {
+      const optionA = document.createElement('option');
+      optionA.value = team.id;
+      optionA.textContent = team.name;
+      teamASelect.appendChild(optionA);
+
+      const optionB = document.createElement('option');
+      optionB.value = team.id;
+      optionB.textContent = team.name;
+      teamBSelect.appendChild(optionB);
+    });
+  });
+</script>
+{% endblock %}

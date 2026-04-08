@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="mt-16 max-w-3xl mx-auto px-4 py-12">
+  <!-- Header -->
+  <div class="mb-8">
+    <a href="{% url 'admin_match_control' match.pk %}" class="text-primary hover:text-primary/80 font-semibold inline-block mb-4 border border-primary px-3 py-2 rounded-lg">
+      Retour au contrôle du match
+    </a>
+    
+    <div class="bg-slate-900/30 rounded-2xl border border-slate-800 p-6">
+      <h1 class="text-3xl font-black text-white">{{ match.team_a.name }} vs {{ match.team_b.name }}</h1>
+      <p class="text-slate-400 text-sm mt-2">
+        📅 {{ match.date|date:"d F Y à H:i" }} 
+        {% if match.stadium %} • 📍 {{ match.stadium.name }}{% endif %}
+      </p>
+    </div>
+  </div>
+
+  <!-- Formulaire de modification -->
+  <div class="bg-slate-900/30 rounded-2xl border border-slate-800 p-8">
+    <h2 class="text-2xl font-black text-white mb-6">⚙️ Modifier les informations du match</h2>
+
+    <form method="post" class="space-y-6">
+      {% csrf_token %}
+
+      <!-- Messages d'erreur globaux -->
+      {% if form.non_field_errors %}
+      <div class="bg-red-600/20 border border-red-600 rounded-lg p-4 text-red-400 text-sm">
+        {% for error in form.non_field_errors %}
+          <p>{{ error }}</p>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- Date et heure -->
+      <div>
+        <label for="{{ form.date.id_for_label }}" class="block text-white font-bold mb-2">
+          📅 {{ form.date.label }}
+        </label>
+        {{ form.date }}
+        {% if form.date.errors %}
+          <p class="text-red-400 text-sm mt-1">{{ form.date.errors.0 }}</p>
+        {% endif %}
+        <p class="text-slate-400 text-xs mt-1">Cliquez sur le champ pour modifier la date et l'heure</p>
+      </div>
+
+      <!-- Scores -->
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label for="{{ form.score_a.id_for_label }}" class="block text-white font-bold mb-2">
+            ⚽ {{ match.team_a.name }} - Buts
+          </label>
+          {{ form.score_a }}
+          {% if form.score_a.errors %}
+            <p class="text-red-400 text-sm mt-1">{{ form.score_a.errors.0 }}</p>
+          {% endif %}
+        </div>
+
+        <div>
+          <label for="{{ form.score_b.id_for_label }}" class="block text-white font-bold mb-2">
+            ⚽ {{ match.team_b.name }} - Buts
+          </label>
+          {{ form.score_b }}
+          {% if form.score_b.errors %}
+            <p class="text-red-400 text-sm mt-1">{{ form.score_b.errors.0 }}</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- État du match -->
+      <div>
+        <label for="{{ form.status.id_for_label }}" class="block text-white font-bold mb-2">
+          🏁 {{ form.status.label }}
+        </label>
+        {{ form.status }}
+        {% if form.status.errors %}
+          <p class="text-red-400 text-sm mt-1">{{ form.status.errors.0 }}</p>
+        {% endif %}
+        <p class="text-slate-400 text-xs mt-1">
+          <strong>À venir:</strong> Match non commencé • 
+          <strong>En cours:</strong> Match en direct • 
+          <strong>En pause:</strong> Match arrêté temporairement • 
+          <strong>Terminé:</strong> Match finalisé
+        </p>
+      </div>
+
+      <!-- Stade -->
+      <div>
+        <label for="{{ form.stadium.id_for_label }}" class="block text-white font-bold mb-2">
+          📍 {{ form.stadium.label }}
+        </label>
+        {{ form.stadium }}
+        {% if form.stadium.errors %}
+          <p class="text-red-400 text-sm mt-1">{{ form.stadium.errors.0 }}</p>
+        {% endif %}
+      </div>
+
+      <!-- Score actuel pour référence -->
+      {% if match.score_a is not None or match.score_b is not None %}
+      <div class="bg-slate-800/50 rounded-lg p-4 border border-slate-700">
+        <p class="text-xs font-bold text-slate-400 mb-2">Score actuel enregistré</p>
+        <p class="text-lg font-black text-primary">
+          {{ match.score_a|default:"0" }} - {{ match.score_b|default:"0" }}
+        </p>
+      </div>
+      {% endif %}
+
+      <!-- Boutons d'action -->
+      <div class="flex gap-3 pt-6 border-t border-slate-700">
+        <button type="submit" class="flex-1 px-6 py-3 bg-primary hover:bg-primary/90 text-white font-bold rounded-lg transition-colors">
+          💾 Enregistrer les modifications
+        </button>
+        <a href="{% url 'admin_match_control' match.pk %}" class="flex-1 px-6 py-3 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-lg transition-colors text-center">
+          ❌ Annuler
+        </a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Informations supplémentaires -->
+  <div class="mt-8 bg-slate-900/30 rounded-2xl border border-slate-800 p-6">
+    <h3 class="text-lg font-bold text-white mb-4">ℹ️ Informations du match</h3>
+    <div class="space-y-3 text-slate-400 text-sm">
+      <p><strong>État actuel:</strong> {{ match.get_status_display }}</p>
+      <p><strong>Créé le:</strong> {{ match.created_at|date:"d F Y à H:i" }}</p>
+      <p><strong>Match retour:</strong> {% if match.is_return_leg %}Oui{% else %}Non{% endif %}</p>
+      {% if match.stadium %}
+        <p><strong>Stade:</strong> {{ match.stadium.name }} ({{ match.stadium.city }}) - Capacité: {{ match.stadium.capacity }}</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Bouton pour retourner au contrôle -->
+  <div class="mt-8 text-center">
+    <a href="{% url 'admin_match_control' match.pk %}" 
+       class="inline-block px-6 py-3 border border-primary text-primary font-bold rounded-lg transition-colors hover:bg-primary/10">
+      Retour au contrôle du match
+    </a>
+  </div>
+</section>
+
+<style>
+  input[type="datetime-local"],
+  input[type="number"],
+  select {
+    display: block;
+    width: 100%;
+    padding: 0.5rem 1rem;
+    background-color: rgb(30, 41, 59);
+    border: 1px solid rgb(71, 85, 105);
+    border-radius: 0.5rem;
+    color: white;
+  }
+
+  input[type="datetime-local"]:focus,
+  input[type="number"]:focus,
+  select:focus {
+    outline: none;
+    border-color: rgb(59, 130, 246);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  }
+
+  input[type="number"]::placeholder {
+    color: rgb(148, 163, 184);
+  }
+</style>
+{% endblock %}

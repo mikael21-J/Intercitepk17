@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="min-h-screen flex items-center justify-center px-4 py-12" style="background: linear-gradient(135deg, rgba(30, 41, 59, 0.8) 0%, rgba(51, 65, 85, 0.8) 100%);">
+  <div class="max-w-md w-full">
+    <div class="bg-slate-900/50 rounded-2xl border border-slate-800 p-8 backdrop-blur-sm">
+      <!-- Header -->
+      <div class="text-center mb-8">
+        <div class="inline-flex items-center justify-center w-16 h-16 bg-primary/10 rounded-full mb-4">
+          <span class="text-3xl">🔐</span>
+        </div>
+        <h1 class="text-3xl font-black text-white mb-2">Connexion Admin</h1>
+        <p class="text-slate-400">Accès réservé aux administrateurs</p>
+      </div>
+
+      <!-- Messages d'erreur -->
+      {% if messages %}
+        {% for message in messages %}
+          <div class="mb-4 p-4 bg-{% if message.tags %}{{ message.tags }}{% else %}slate{% endif %}-900/30 border border-{% if message.tags %}{{ message.tags }}{% else %}slate{% endif %}-700 rounded-lg text-{% if message.tags %}{{ message.tags }}{% else %}slate{% endif %}-200 text-sm">
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      <!-- Formulaire -->
+      <form method="post" class="space-y-6">
+        {% csrf_token %}
+        
+        <!-- Nom d'utilisateur -->
+        <div>
+          <label for="username" class="block text-slate-300 text-sm font-semibold mb-2">
+            👤 Nom d'utilisateur
+          </label>
+          <input 
+            type="text" 
+            id="username"
+            name="username" 
+            class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-primary focus:shadow-lg focus:shadow-primary/20 transition-all"
+            placeholder="votre_username"
+            required
+            autofocus
+          >
+        </div>
+
+        <!-- Mot de passe -->
+        <div>
+          <label for="password" class="block text-slate-300 text-sm font-semibold mb-2">
+            🔑 Mot de passe
+          </label>
+          <input 
+            type="password" 
+            id="password"
+            name="password" 
+            class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-primary focus:shadow-lg focus:shadow-primary/20 transition-all"
+            placeholder="••••••••"
+            required
+          >
+        </div>
+
+        <!-- Code confidentiel -->
+        <div>
+          <label for="admin_code" class="block text-slate-300 text-sm font-semibold mb-2">
+            🔐 Code confidentiel
+          </label>
+          <input 
+            type="password" 
+            id="admin_code"
+            name="admin_code" 
+            class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-primary focus:shadow-lg focus:shadow-primary/20 transition-all"
+            placeholder="Code administratif"
+            required
+          >
+        </div>
+
+        <!-- Se souvenir -->
+        <div class="flex items-center">
+          <input type="checkbox" id="remember" name="remember" class="w-4 h-4 text-primary bg-slate-800 border-slate-700 rounded cursor-pointer">
+          <label for="remember" class="ml-2 text-sm text-slate-400 cursor-pointer">Se souvenir de moi</label>
+        </div>
+
+        <!-- Bouton connexion -->
+        <button 
+          type="submit" 
+          class="w-full px-6 py-3 border border-primary bg-transparent text-primary font-bold rounded-lg transition-all duration-200 hover:bg-primary hover:text-background-dark"
+        >
+          Se connecter
+        </button>
+      </form>
+
+      <!-- Divider -->
+      <div class="my-6 relative">
+        <div class="absolute inset-0 flex items-center">
+          <div class="w-full border-t border-slate-700"></div>
+        </div>
+        <div class="relative flex justify-center text-sm">
+          <span class="px-2 bg-slate-900/50 text-slate-400">ou</span>
+        </div>
+      </div>
+
+      <!-- Lien retour -->
+      <a href="{% url 'dashboard_home' %}" class="block w-full text-center px-6 py-3 border border-primary text-primary font-semibold rounded-lg transition-colors hover:bg-primary/10">
+        Retour au tableau de bord
+      </a>
+
+      <!-- Footer -->
+      <div class="mt-8 pt-6 border-t border-slate-800">
+        <p class="text-center text-xs text-slate-500">
+          Seul les administrateurs autorisés peuvent accéder à cette zone.<br>
+          <strong class="text-slate-400">Tentatives non autorisées seront enregistrées.</strong>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="mt-16 max-w-6xl mx-auto px-4 py-12">
+  <!-- Breadcrumbs -->
+  <nav class="flex flex-wrap gap-2 mb-8">
+    <a href="{% url 'team_list' %}" class="text-primary text-sm font-medium hover:underline">Équipes</a>
+    <span class="text-slate-400 text-sm">/</span>
+    <a href="{% url 'team_detail' player.team.pk %}" class="text-primary text-sm font-medium hover:underline">{{ player.team.name }}</a>
+    <span class="text-slate-400 text-sm">/</span>
+    <span class="text-slate-100 text-sm font-medium">{{ player.full_name }}</span>
+  </nav>
+
+  <!-- Player Header Section -->
+  <div class="bg-slate-900/30 rounded-xl p-8 border border-slate-800 mb-8">
+    <div class="flex flex-col md:flex-row gap-8 items-start">
+      <!-- Photo -->
+      <div class="relative">
+        {% if player.photo %}
+          <img src="{{ player.photo.url }}" alt="{{ player.full_name }}" class="w-48 h-56 rounded-xl object-cover border-4 border-primary/20 shadow-lg">
+        {% else %}
+          <div class="w-48 h-56 rounded-xl bg-slate-800 flex items-center justify-center border-4 border-primary/20 shadow-lg text-center">
+            <div class="text-6xl font-black text-slate-600">{{ player.full_name|slice:":1" }}</div>
+          </div>
+        {% endif %}
+        
+        <!-- Numéro de maillot -->
+        <div class="absolute -bottom-4 -right-4 bg-primary text-slate-900 rounded-full w-20 h-20 flex items-center justify-center font-black text-4xl border-4 border-slate-900 shadow-lg">
+          {{ player.number }}
+        </div>
+      </div>
+
+      <!-- Infos principales -->
+      <div class="flex-1 pt-4">
+        <div class="mb-6">
+          <h1 class="text-4xl font-black text-white mb-2">{{ player.full_name }}</h1>
+          <div class="flex items-center gap-4 flex-wrap">
+            <span class="px-4 py-2 bg-primary/10 text-primary border border-primary/30 rounded-lg text-sm font-bold">
+              {{ player.get_position_display }}
+            </span>
+            <a href="{% url 'team_detail' player.team.pk %}" class="flex items-center gap-2 text-slate-400 hover:text-primary transition-colors">
+              {% if player.team.logo %}
+                <img src="{{ player.team.logo.url }}" alt="{{ player.team.name }}" class="w-6 h-6 rounded object-cover">
+              {% endif %}
+              <span class="font-semibold">{{ player.team.name }}</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Statistiques principales -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+          <div class="bg-slate-900/50 rounded-lg p-4 border border-slate-800">
+            <p class="text-slate-400 text-xs font-bold uppercase mb-1">Buts</p>
+            <p class="text-3xl font-black text-primary">{{ player.goals }}</p>
+          </div>
+          <div class="bg-slate-900/50 rounded-lg p-4 border border-slate-800">
+            <p class="text-slate-400 text-xs font-bold uppercase mb-1">Passes décisives</p>
+            <p class="text-3xl font-black text-primary">{{ player.assists }}</p>
+          </div>
+          <div class="bg-slate-900/50 rounded-lg p-4 border border-slate-800">
+            <p class="text-slate-400 text-xs font-bold uppercase mb-1">Cartons jaunes</p>
+            <p class="text-3xl font-black text-yellow-400">{{ player.yellow_cards }}</p>
+          </div>
+          <div class="bg-slate-900/50 rounded-lg p-4 border border-slate-800">
+            <p class="text-slate-400 text-xs font-bold uppercase mb-1">Cartons rouges</p>
+            <p class="text-3xl font-black text-red-500">{{ player.red_cards }}</p>
+          </div>
+        </div>
+
+        <!-- Informations personnelles -->
+        <div class="bg-slate-900/50 rounded-lg p-6 border border-slate-800">
+          <h3 class="text-lg font-bold text-white mb-4">Informations Personnelles</h3>
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-6">
+            {% if player.date_of_birth %}
+            <div>
+              <p class="text-slate-400 text-sm font-semibold mb-1">Date de naissance</p>
+              <p class="text-white text-lg font-bold">
+                {{ player.date_of_birth|date:"d/m/Y" }}
+                <span class="text-slate-400 text-sm">({{ player.date_of_birth|date:"Y" }} ans)</span>
+              </p>
+            </div>
+            {% endif %}
+            
+            {% if player.height_cm %}
+            <div>
+              <p class="text-slate-400 text-sm font-semibold mb-1">Taille</p>
+              <p class="text-white text-lg font-bold">{{ player.height_cm }} cm</p>
+            </div>
+            {% endif %}
+            
+            {% if player.weight_kg %}
+            <div>
+              <p class="text-slate-400 text-sm font-semibold mb-1">Poids</p>
+              <p class="text-white text-lg font-bold">{{ player.weight_kg }} kg</p>
+            </div>
+            {% endif %}
+            
+            <div>
+              <p class="text-slate-400 text-sm font-semibold mb-1">Minutes jouées</p>
+              <p class="text-white text-lg font-bold">{{ player.minutes_played }}'</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Statistiques détaillées -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+    <!-- Statistiques de la saison -->
+    <div class="bg-slate-900/30 rounded-xl p-6 border border-slate-800">
+      <h2 class="text-xl font-bold text-white mb-6">Statistiques Cumulées</h2>
+      <div class="space-y-4">
+        <div>
+          <div class="flex justify-between text-sm font-semibold mb-2">
+            <span class="text-white">Buts marqués</span>
+            <span class="text-primary">{{ player.goals }}</span>
+          </div>
+          <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+            <div class="bg-primary h-full rounded-full" style="width: {% widthratio player.goals 50 100 %}%;"></div>
+          </div>
+        </div>
+        
+        <div>
+          <div class="flex justify-between text-sm font-semibold mb-2">
+            <span class="text-white">Passes décisives</span>
+            <span class="text-primary">{{ player.assists }}</span>
+          </div>
+          <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+            <div class="bg-primary h-full rounded-full" style="width: {% widthratio player.assists 30 100 %}%;"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex justify-between text-sm font-semibold mb-2">
+            <span class="text-white">Minutes jouées</span>
+            <span class="text-primary">{{ player.minutes_played }}'</span>
+          </div>
+          <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+            <div class="bg-primary h-full rounded-full" style="width: {% widthratio player.minutes_played 1500 100 %}%;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Discipline -->
+    <div class="bg-slate-900/30 rounded-xl p-6 border border-slate-800">
+      <h2 class="text-xl font-bold text-white mb-6">Historique Disciplinaire</h2>
+      <div class="space-y-3">
+        <div class="flex items-center justify-between p-4 bg-slate-800/50 rounded-lg border-l-4 border-yellow-400">
+          <div>
+            <p class="text-white font-semibold">Cartons jaunes</p>
+            <p class="text-slate-400 text-sm">Avertissements reçus</p>
+          </div>
+          <span class="text-3xl font-black text-yellow-400">{{ player.yellow_cards }}</span>
+        </div>
+
+        <div class="flex items-center justify-between p-4 bg-slate-800/50 rounded-lg border-l-4 border-red-500">
+          <div>
+            <p class="text-white font-semibold">Cartons rouges</p>
+            <p class="text-slate-400 text-sm">Exclusions reçues</p>
+          </div>
+          <span class="text-3xl font-black text-red-500">{{ player.red_cards }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Retour -->
+  <div class="text-center pt-8 border-t border-slate-800">
+    <a href="{% url 'team_detail' player.team.pk %}" class="inline-flex items-center gap-2 text-primary border border-primary px-3 py-2 rounded-lg font-semibold hover:bg-primary/10 transition-colors">
+      Retour à l'équipe
+    </a>
+  </div>
+</section>
+{% endblock %}

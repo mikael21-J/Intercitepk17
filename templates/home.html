@@ -1,0 +1,232 @@
+{% extends 'base.html' %}
+{% load static %}
+
+
+{% block content %}
+<style>
+  @keyframes countdown-slide {
+    0% {
+      transform: translateY(18px);
+      opacity: 0;
+    }
+    100% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  .countdown-slot {
+    display: block;
+    min-width: 2ch;
+    line-height: 1;
+    overflow: hidden;
+  }
+
+  .countdown-value {
+    display: inline-block;
+    min-width: 2ch;
+    will-change: transform, opacity;
+  }
+
+  .countdown-value.is-ticking {
+    animation: countdown-slide 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+</style>
+<section class="relative w-full h-[600px] flex items-center justify-center overflow-hidden"
+         style="background-image: url('https://static.vecteezy.com/system/resources/thumbnails/030/452/891/small_2x/stadium-in-lights-at-night-shiny-lights-view-from-field-generative-ai-photo.jpg');
+                background-size: cover;
+                background-position: center;">
+  <div class="absolute inset-0 z-0">
+    <div class="absolute inset-0 bg-gradient-to-b from-background-dark/60 via-background-dark/40 to-background-dark z-10"></div>
+  </div>
+  <div class="relative z-20 text-center px-4 max-w-4xl mx-auto">
+    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/20 border border-primary/30 text-primary text-sm font-bold mb-6">
+      <span class="material-symbols-outlined text-sm">location_on</span>
+      {{ competition_info.location|default:location }}
+    </div>
+    <h1 class="text-5xl md:text-7xl font-black text-white mb-6 uppercase tracking-tighter">
+      {{ competition_name }} <span class="text-primary italic">{% if competition_info %}{{ competition_info.start_date|date:"Y" }}{% else %}{{ countdown_target|slice:":4" }}{% endif %}</span>
+    </h1>
+    <p class="text-lg md:text-xl text-slate-200 mb-10 font-medium max-w-2xl mx-auto">
+      {{ teams_count }} équipes inscrites. Début du tournoi : {% if competition_info %}{{ competition_info.start_date|date:"j F Y" }}{% else %}{{ start_date }}{% endif %}.
+    </p>
+    <p class="text-base md:text-lg text-primary font-bold mb-6">Calendrier du tournoi : du {% if competition_info %}{{ competition_info.start_date|date:"j F" }} au {{ competition_info.end_date|date:"j F" }}{% else %}{{ start_date }} au {{ end_date }}{% endif %}.</p>
+    <div id="countdown-wrap" class="flex flex-wrap justify-center gap-4 mb-10">
+      <div class="flex flex-col items-center bg-background-dark/80 backdrop-blur-md border border-primary/20 rounded-xl p-4 min-w-[100px]">
+        <span class="countdown-slot text-3xl font-black text-primary">
+          <span id="countdown-days" class="countdown-value">{{ countdown_days }}</span>
+        </span>
+        <span class="text-[10px] uppercase font-bold tracking-widest text-slate-400">Jours</span>
+      </div>
+      <div class="flex flex-col items-center bg-background-dark/80 backdrop-blur-md border border-primary/20 rounded-xl p-4 min-w-[100px]">
+        <span class="countdown-slot text-3xl font-black text-primary">
+          <span id="countdown-hours" class="countdown-value">{{ countdown_hours }}</span>
+        </span>
+        <span class="text-[10px] uppercase font-bold tracking-widest text-slate-400">Heures</span>
+      </div>
+      <div class="flex flex-col items-center bg-background-dark/80 backdrop-blur-md border border-primary/20 rounded-xl p-4 min-w-[100px]">
+        <span class="countdown-slot text-3xl font-black text-primary">
+          <span id="countdown-minutes" class="countdown-value">{{ countdown_minutes }}</span>
+        </span>
+        <span class="text-[10px] uppercase font-bold tracking-widest text-slate-400">Minutes</span>
+      </div>
+      <div class="flex flex-col items-center bg-background-dark/80 backdrop-blur-md border border-primary/20 rounded-xl p-4 min-w-[100px]">
+        <span class="countdown-slot text-3xl font-black text-primary">
+          <span id="countdown-seconds" class="countdown-value">{{ countdown_seconds }}</span>
+        </span>
+        <span class="text-[10px] uppercase font-bold tracking-widest text-slate-400">Secondes</span>
+      </div>
+    </div>
+    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+      <a href="{% url 'registration_policy' %}" class="bg-primary text-background-dark font-black px-10 py-4 rounded-xl text-lg hover:scale-105 transition-transform uppercase">Inscrire mon équipe</a>
+      <a href="{% url 'match_list' %}" class="bg-white/10 backdrop-blur-md text-white border border-white/20 font-black px-10 py-4 rounded-xl text-lg hover:bg-white/20 transition-all uppercase">Calendrier</a>
+    </div>
+    <script>
+      const targetMs = Number('{{ countdown_target_ms }}');
+      const wrap = document.getElementById('countdown-wrap');
+      const daysEl = document.getElementById('countdown-days');
+      const hoursEl = document.getElementById('countdown-hours');
+      const minutesEl = document.getElementById('countdown-minutes');
+      const secondsEl = document.getElementById('countdown-seconds');
+
+      function setAnimatedValue(element, nextValue) {
+        if (!element) return;
+        const normalizedValue = String(nextValue);
+        if (element.textContent === normalizedValue) return;
+
+        element.classList.remove('is-ticking');
+        void element.offsetWidth;
+        element.textContent = normalizedValue;
+        element.classList.add('is-ticking');
+      }
+
+      [daysEl, hoursEl, minutesEl, secondsEl].forEach((element) => {
+        if (!element) return;
+        element.addEventListener('animationend', () => {
+          element.classList.remove('is-ticking');
+        });
+      });
+
+      function updateCountdown() {
+        if (!wrap || !daysEl || !hoursEl || !minutesEl || !secondsEl) return;
+
+        const diff = targetMs - Date.now();
+        if (Number.isNaN(diff)) {
+          wrap.innerHTML = '<div class="text-white font-black">Date du tournoi indisponible</div>';
+          return;
+        }
+
+        if (diff <= 0) {
+          wrap.innerHTML = "<div class=\"text-white font-black\">C'est parti !</div>";
+          return;
+        }
+
+        const days = Math.floor(diff / 86400000);
+        const hrs = Math.floor((diff % 86400000) / 3600000);
+        const mins = Math.floor((diff % 3600000) / 60000);
+        const secs = Math.floor((diff % 60000) / 1000);
+
+        setAnimatedValue(daysEl, days);
+        setAnimatedValue(hoursEl, String(hrs).padStart(2, '0'));
+        setAnimatedValue(minutesEl, String(mins).padStart(2, '0'));
+        setAnimatedValue(secondsEl, String(secs).padStart(2, '0'));
+      }
+
+      updateCountdown();
+      window.setInterval(updateCountdown, 1000);
+    </script>
+  </div>
+</section>
+
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 px-4 max-w-7xl mx-auto mt-8 z-30 relative">
+  <div class="bg-background-dark border border-primary/20 rounded-xl p-6 flex flex-col items-center shadow-xl">
+    <span class="material-symbols-outlined text-primary text-3xl mb-2">groups</span>
+    <span class="text-2xl font-black text-white">{{ teams_count }}</span>
+    <span class="text-xs uppercase font-bold text-slate-400 tracking-wider text-center">Équipes engagées</span>
+  </div>
+  <div class="bg-background-dark border border-primary/20 rounded-xl p-6 flex flex-col items-center shadow-xl">
+    <span class="material-symbols-outlined text-primary text-3xl mb-2">event</span>
+    <span class="text-2xl font-black text-white">25 Avril</span>
+    <span class="text-xs uppercase font-bold text-slate-400 tracking-wider text-center">Début du tournoi</span>
+  </div>
+  <div class="bg-background-dark border border-primary/20 rounded-xl p-6 flex flex-col items-center shadow-xl">
+    <span class="material-symbols-outlined text-primary text-3xl mb-2">stadium</span>
+    <span class="text-2xl font-black text-white">FMSP</span>
+    <span class="text-xs uppercase font-bold text-slate-400 tracking-wider text-center">Stade Principal</span>
+  </div>
+  <div class="bg-background-dark border border-primary/20 rounded-xl p-6 flex flex-col items-center shadow-xl">
+    <span class="material-symbols-outlined text-primary text-3xl mb-2">emoji_events</span>
+    <span class="text-2xl font-black text-white">250,000 FCFA</span>
+    <span class="text-xs uppercase font-bold text-slate-400 tracking-wider text-center">Cagnotte Totale</span>
+  </div>
+</div>
+
+<section class="py-20 px-4 max-w-7xl mx-auto">
+  <div class="flex items-center justify-between mb-10">
+    <h2 class="text-3xl font-black uppercase flex items-center gap-3"><span class="w-2 h-8 bg-primary block rounded-full" style="margin-left: 100px;"></span> Derniers Résultats</h2>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+    <div class="bg-background-dark/50 border border-primary/10 rounded-2xl overflow-hidden flex flex-col md:flex-row shadow-2xl">
+      <div class="md:w-1/2 relative h-48 md:h-auto">
+        <img class="w-full h-full object-cover" src="{% static 'images/image.png' %}" alt="Finale" />
+        <div class="absolute top-4 left-4 bg-primary text-background-dark text-xs font-black px-3 py-1 rounded uppercase">Finale de la saison passée</div>
+      </div>
+      <div class="md:w-1/2 p-6 flex flex-col justify-center bg-gradient-to-br from-background-dark to-slate-900">
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex flex-col items-center gap-2">
+            <div class="size-12 rounded-full bg-slate-800 flex items-center justify-center font-bold text-lg">NQ</div>
+            <span class="text-xs font-bold uppercase text-slate-400">Nouveau Q.</span>
+          </div>
+          <div class="flex flex-col items-center">
+            <span class="text-3xl font-black text-white">{{ recent_result.score }}</span>
+            <span class="text-[10px] text-primary font-bold uppercase tracking-widest">Score Final</span>
+          </div>
+          <div class="flex flex-col items-center gap-2">
+            <div class="size-12 rounded-full bg-slate-800 flex items-center justify-center font-bold text-lg">VC</div>
+            <span class="text-xs font-bold uppercase text-slate-400">Vélodrome C.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-background-dark/30 border border-primary/5 rounded-2xl p-8 flex items-center justify-center border-dashed">
+      <div class="text-center">
+        <span class="material-symbols-outlined text-slate-600 text-5xl mb-4">2026</span>
+        <p class="text-slate-500 font-medium">Les résultats de la saison 2026 s'afficheront ici à partir du {{ competition_info.start_date|date:"j F" }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bg-primary/5 py-24 px-4 overflow-hidden relative">
+  <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center gap-16 relative z-10">
+    <div class="lg:w-1/2 relative group">
+      <div class="relative bg-background-dark rounded-3xl overflow-hidden border border-primary/30 p-2 shadow-2xl">
+        <img class="w-full aspect-[4/5] object-cover rounded-2xl" src="{% static 'images/Lalecture.jpeg' %}" alt="Founder" />
+        <div class="absolute bottom-6 left-6 right-6 bg-background-dark/90 backdrop-blur-md p-6 rounded-xl border border-primary/20">
+          <h4 class="text-2xl font-black text-white">{{ founder.name }}</h4>
+          <p class="text-primary text-sm font-bold uppercase tracking-widest mb-2">Fondateur &amp; Organisateur</p>
+          <div class="flex items-center gap-2 text-slate-300 text-xs">
+            <span class="material-symbols-outlined text-sm">school</span>
+            {{ founder.profile }}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="lg:w-1/2">
+      <h2 class="text-4xl font-black mb-5 uppercase leading-tight">Fondateur &<span class="text-primary italic"> Organisateur</span></h2>
+      <p class="text-xl text-slate-300 leading-relaxed italic mb-8">" Le football à PK17 n'est pas qu'un sport, c'est l'âme de notre quartier. À travers l'Intercité, nous construisons une plateforme pour les talents locaux tout en promouvant l'excellence et la discipline que j'apprends chaque jour en ingénierie. "
+<br>
+<br>
+Vision de l'excellence :
+Allier la rigueur académique de Polytechnique à la passion du football camerounais.
+      </br>
+<br>
+Engagement Communautaire :
+Créer un espace sécurisé et professionnel pour la jeunesse de Douala. </br></p>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

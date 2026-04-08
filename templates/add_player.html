@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="mt-16 max-w-2xl mx-auto px-4 py-12">
+  <div class="mb-10">
+    <h1 class="text-4xl font-black mb-2">Ajouter un joueur</h1>
+    <p class="text-slate-400">{{ team.name }} ({{ team.players.count }}/15 joueurs)</p>
+  </div>
+
+  <div class="bg-slate-900/30 rounded-2xl border border-slate-800 p-8">
+    <form method="post" enctype="multipart/form-data" class="space-y-6">
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="bg-red-900/30 border border-red-800 rounded-lg p-4 mb-6">
+          {% for error in form.non_field_errors %}
+            <p class="text-red-400">{{ error }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <div class="grid grid-cols-2 gap-6">
+        {% for field in form %}
+          <div class="{% if field.name in 'position,photo' %}col-span-2{% endif %} space-y-2">
+            <label for="{{ field.id_for_label }}" class="block text-sm font-semibold text-white">
+              {{ field.label }}
+              {% if field.field.required %}<span class="text-red-500">*</span>{% endif %}
+            </label>
+
+            {{ field }}
+
+            {% if field.errors %}
+              <div class="text-red-400 text-sm">
+                {% for error in field.errors %}
+                  <p>{{ error }}</p>
+                {% endfor %}
+              </div>
+            {% endif %}
+
+            {% if field.help_text %}
+              <p class="text-slate-400 text-sm">{{ field.help_text|safe }}</p>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="pt-6 border-t border-slate-700 flex gap-4">
+        <button type="submit" class="flex-1 px-6 py-3 bg-primary hover:bg-primary/90 text-background-dark font-bold rounded-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/20">
+          Ajouter ce joueur
+        </button>
+        <a href="{% url 'team_players_management' team.pk %}" class="flex-1 px-6 py-3 bg-slate-700 hover:bg-slate-600 text-white font-bold rounded-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/10 text-center">
+          Annuler
+        </a>
+      </div>
+    </form>
+
+    <div class="mt-8 bg-slate-800/50 rounded-lg p-6 border border-slate-700">
+      <div class="flex gap-3">
+        <div class="text-blue-400 text-xl">i</div>
+        <div>
+          <h3 class="font-bold text-white mb-2">Informations requises</h3>
+          <ul class="text-slate-300 text-sm space-y-1">
+            <li>Nom complet du joueur</li>
+            <li>Numéro de maillot (1-99)</li>
+            <li>Poste (Gardien, Défenseur, Milieu, Attaquant)</li>
+            <li>Autres informations optionnelles (date de naissance, taille, poids, photo)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
